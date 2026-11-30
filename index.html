@@ -2187,8 +2187,8 @@ const HB_RULE = {
    Cardio is held in steps of 7.5 minutes; miles and weight are tracked only, as Mi and Wt tokens that match no scoring code */
 const HB_MEALS = [["Breakfast", "Bm Bn Bo"], ["Lunch", "Bp Bq Br"], ["Snack", "Bs Bt Bu"], ["Dinner", "Bv Bw Bx"], ["Drink", "By Bz Ca"], ["Dessert", "Cb Cc Cd"]].map(m => ({ name: m[0], codes: m[1].split(" "), x: { Lunch: { 2: "Ea", "-2": "Eb" }, Dinner: { 2: "Ec", "-2": "Ed" } }[m[0]] }));
 const hbMin = n => Math.floor(n * 7.5);
-/* col is the habit's column in habitsRegistry.md, as HW_RULES in mattOs.html; Stretching leads */
-const HB_RULES = [["Stretching", "As At", "Stretching"], ["Pain bodies", "Aq Ar", "Pain"], ["Posture", "Ao Ap", "Posture"], ["Anxiety", "Am An", "Anxiety"]].map(r => ({ name: r[0], codes: r[1].split(" "), col: r[2] }));
+/* col is the habit's column in habitsRegistry.md, as HW_RULES in mattOs.html. Stretching was retired on 2026-11-29 */
+const HB_RULES = [["Pain bodies", "Aq Ar", "Pain"], ["Posture", "Ao Ap", "Posture"], ["Anxiety", "Am An", "Anxiety"]].map(r => ({ name: r[0], codes: r[1].split(" "), col: r[2] }));
 /* the live week's targets are those of the latest archived week, then any goals in the history's Goals table set from a later Monday up to the week's own,
    except Habits, which is every habit every day */
 const hbLiveTargets = (latest, week, goals) => {
@@ -2239,7 +2239,7 @@ const HB_PARTS = ["Chest", "Triceps", "Back", "Biceps", "Shoulders", "Abs", "Leg
 const hwPartsRead = s => HB_PARTS.map(p => +(String(s).match(new RegExp(`\\b${p} (\\d+)`)) || [])[1] || 0);
 const hwPartsText = a => (a || []).map((n, i) => n ? `${HB_PARTS[i]} ${n}` : "").filter(Boolean).join(", ");
 const hwBlank = () => ({ water: 0, food: HB_MEALS.map(() => null), rules: HB_RULES.map(() => null), sets: 0, parts: HB_PARTS.map(() => 0), cardio: 0, miles: 0, wt: null, med: 0 });
-const hwForm = f => ({ water: f.water || 0, food: HB_MEALS.map((m, i) => (f.food || [])[i] ?? null), rules: HB_RULES.map((r, i) => ((f.rules || []).length === HB_RULES.length - 1 ? [null, ...f.rules] : f.rules || [])[i] ?? null), sets: f.sets || 0, parts: HB_PARTS.map((p, i) => (f.parts || [])[i] || 0), cardio: f.cardio || 0, miles: f.miles || 0, wt: f.wt ?? null, med: f.med || 0 });
+const hwForm = f => ({ water: f.water || 0, food: HB_MEALS.map((m, i) => (f.food || [])[i] ?? null), rules: HB_RULES.map((r, i) => ((f.rules || []).length === HB_RULES.length + 1 ? f.rules.slice(1) : f.rules || [])[i] ?? null), sets: f.sets || 0, parts: HB_PARTS.map((p, i) => (f.parts || [])[i] || 0), cardio: f.cardio || 0, miles: f.miles || 0, wt: f.wt ?? null, med: f.med || 0 });
 const HB_STATE = { 2: "Vegetarian", 1: "Healthy", 0: "Neutral", "-1": "Unhealthy", "-2": "Red Meat" };
 const hwSum = list => list.reduce((a, v) => a + (v || 0), 0);
 const hwScore = f => ({ water: f.water, habits: hwSum(f.rules), food: hwSum(f.food), fitness: f.sets + (f.cardio || 0) * 2, mental: f.med });
