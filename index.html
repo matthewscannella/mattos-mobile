@@ -76,6 +76,13 @@
   /* on Sunday nights it glows as the Yoni Diary instead */
   .fab.ydfab { background: #2a2418; font-size: 26px; box-shadow: inset 0 0 0 2px #f5a524, 0 0 0 6px rgba(245, 165, 36, .14), 0 6px 18px rgba(0, 0, 0, .5); animation: ydglow 2.4s ease-in-out infinite; }
   @keyframes ydglow { 50% { box-shadow: inset 0 0 0 2px #f5a524, 0 0 0 10px rgba(245, 165, 36, .08), 0 6px 18px rgba(0, 0, 0, .5); } }
+  /* yoniDiaryLockV1 option 1: from Sunday 3 PM until the week's YD note has words, a centered card covers the app */
+  .ydlock { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0, 0, 0, .6); }
+  .ydlock .dlg { width: min(320px, calc(100% - 40px)); padding: 24px 20px 20px; text-align: center; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 16px 48px rgba(0, 0, 0, .6); }
+  .ydlock .ic { font-size: 48px; line-height: 1; }
+  .ydlock h2 { margin: 12px 0 4px; font-size: 18px; font-weight: 600; color: var(--hi); }
+  .ydlock .tm { font-size: 12px; color: var(--mut); }
+  .ydlock .fb { margin-top: 16px; }
   /* a filed YD note crosses out and fades from Notes once */
   .nsw.ydg .note { opacity: .35; animation: ydgone 1.6s ease .8s forwards; }
   .nsw.ydg .note b { text-decoration: line-through; }
@@ -3059,15 +3066,15 @@ function openHuckleberry() { location.href = HUCK_URL; }
    and a tap opens this week's note, YD and the Sunday's date, to dictate into. While it is open, the 8 themes take the bar above the keyboard and light
    up once talked about. The Monday cloud routine files the note into 17👪-family/11📔-yoniDiary/yoniDiaryRegistry.md; reading is on the laptop ---------- */
 const ydNight = () => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" }).format(new Date()) === "Sun";
-const ydTitle = () => { const [, m, d] = yoDay().split("-").map(Number); return `YD ${m}/${d}`; };
+const ydTitle = (day = yoDay()) => { const [, m, d] = day.split("-").map(Number); return `YD ${m}/${d}`; };
 const ydIsNote = () => !!openId && !!$("ntitle") && /^YD\s/i.test($("ntitle").value);
 function ydFab() {
   const hb = HUCK && tab === "Yoni", dy = hb && ydNight();
   $("fab").classList.toggle("huck", hb && !dy); $("fab").classList.toggle("ydfab", dy);
   $("fab").innerHTML = dy ? "📔" : hb ? HUCK_LOGO : svg(UI.plus, 24, 2.6); $("fab").setAttribute("aria-label", dy ? "Tell Yoni about this week" : hb ? "Open Huckleberry" : "Add");
 }
-async function openDiary() {
-  const t = ydTitle();
+async function openDiary(day) {
+  const t = ydTitle(day);
   await go("Notes");
   const n = notes.find(x => !x.filed && x.title.trim() === t);
   if (n) { showNote(n.id); $("nbody").focus(); return; }
@@ -3075,6 +3082,42 @@ async function openDiary() {
   notes.unshift(note); showNote(note.id); $("nbody").focus();
   commitNotes(list => { list.unshift({ ...note }); return note; }, `Phone: new note "${t}"`, () => { seen[note.id] = { title: t, body: "" }; });
 }
+/* yoniDiaryLockV1 option 1, Matt's phone only: from Sunday 3 PM Eastern the card covers the app until that Sunday's YD note has words (or was filed),
+   and it stays on through the week until then. Snooze before 8 PM Sunday hides it until 8 PM; after that it hides it until the app is next opened */
+const YD_LOCK_FROM = "2026-11-29";
+function ydLockSun() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), h = +p.hour;
+  const back = wd || (h < 15 ? 7 : 0), d = new Date(yoDay() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - back);
+  return { sun: d.toISOString().slice(0, 10), late: back > 0 || h >= 20 };
+}
+let ydVisit = "";
+async function ydLock() {
+  const el = $("ydlock");
+  if (!HUCK || PEEK || !cfg().token) { if (el) el.remove(); return; }
+  const { sun, late } = ydLockSun();
+  const snoozed = ydVisit === sun || (!late && store.get("yd-snooze") === sun);
+  if (sun < YD_LOCK_FROM || store.get("yd-done") === sun || snoozed) { if (el) el.remove(); return; }
+  const t = ydTitle(sun);
+  let list = notes;
+  if (!list.some(x => x.title.trim() === t)) try { list = parseNotes((await readFile(NOTES_FILE)).text); } catch (e) { /* offline with no copy: judged on the notes in hand */ }
+  if (list.some(x => x.title.trim() === t && (x.filed || x.body.trim()))) { store.set("yd-done", sun); if ($("ydlock")) $("ydlock").remove(); return; }
+  if ($("ydlock")) return;
+  const [y, m, d] = sun.split("-").map(Number);
+  const when = new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+  document.body.insertAdjacentHTML("beforeend", `<div class="ydlock" id="ydlock" role="dialog" aria-modal="true" aria-label="Record the Yoni Diary"><div class="dlg"><div class="ic">📔</div><h2>Record the Yoni Diary</h2><div class="tm">${when}</div>
+    <div class="fb"><button type="button" class="btn" data-hap data-yd="snooze">Snooze</button><button type="button" class="btn primary grow" data-hap data-yd="open">Open Yoni Diary</button></div></div></div>`);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-yd]");
+  if (!b) return;
+  const { sun, late } = ydLockSun();
+  if (b.dataset.yd === "snooze") { if (late) ydVisit = sun; else store.set("yd-snooze", sun); }
+  else { ydVisit = sun; openDiary(sun); }
+  $("ydlock").remove();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) ydVisit = ""; else ydLock(); });
+setInterval(ydLock, 60000);
 /* 2c: a theme lights once a word for it is said */
 const YD_THEMES = [["🍼", /bottle|formula|milk|ounce|feed|food|eat|burp|puree|pouch/i], ["😴", /sleep|nap|crib|bassinet|bed|wake|woke|night/i], ["🧸", /play|toy|mat|piano|ball|book|walk|roll|crawl|laugh/i], ["🏫", /daycare|teacher|class/i],
   ["👪", /grandpa|grandma|gma|baba|aunt|uncle|cousin|family|visit/i], ["🏠", /nursery|home|house|room|decal|apartment|shelf|couch/i], ["😂", /funny|laugh|joke|puke|poop|fauda|silly|scream/i], ["❤️", /love|heart|proud|lucky|grateful|miss you/i]];
@@ -3329,7 +3372,7 @@ async function go(name) {
   history.replaceState(null, "", location.search + "#" + (CB ? lit : tab).toLowerCase());
   $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${svg(TAB[n], 24)}</span></button>`).join("");
   dyChrome(); $("fab").hidden = true; $("scr").scrollTop = 0; $("scr").classList.toggle("cbh", CB && tab === "Home"); $("scr").classList.toggle("qfit", !CB && !PEEK && tab === "Home");
-  ydFab();
+  ydFab(); ydLock();
   if (!cfg().token && !PEEK) return showSetup();
   status("Loading…");
   /* drawn at once from the copies kept on this phone, then again from the newest files */
