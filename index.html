@@ -570,10 +570,6 @@
   .strip em.miss { box-shadow: inset 0 0 0 1.5px var(--flag); }
   .hgl { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; margin: 16px 2px 7px; }
   .hgl span { font-weight: 400; font-size: 13px; color: var(--mut); }
-  /* Close Week: a line on what closing does, then the button, or Cancel and Close Week once it is tapped */
-  .hcl { display: grid; gap: 10px; padding: 12px; margin-top: 12px; }
-  .hcl span { font-size: 13.5px; line-height: 19px; color: var(--mut); }
-  .hcl .two { display: flex; gap: 8px; }
   .hfr { display: flex; align-items: center; gap: 10px; min-height: 50px; }
   .hfr + .hfr { border-top: 1px solid var(--line); }
   .hfr .lb { width: 104px; flex: none; font-size: 15px; }
@@ -625,7 +621,7 @@
   .hwg .c.sel { box-shadow: 0 0 0 1.5px var(--blue); }
   .hwg .c.off { background: transparent; border: 1px dashed var(--rule); }
   /* Habits, as mobileHabitsFlowV1 option 2 with option 3's lit bar: the ring beside the week's days, the week as bars or as a grid by day,
-     swiped between with the other hanging in the right margin, then the day as a deck of cards, one per habit, that fill the rest of the screen */
+     swiped between with the other hanging in the right margin, then the day as one card that fills the rest of the screen */
   .scr.hbf { display: flex; flex-direction: column; padding-bottom: 12px; }
   .scr.hbf #main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .hb.hbf { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 10px; }
@@ -648,45 +644,29 @@
   .hcard.hwg .rn { font-size: 12.5px; color: var(--mut); }
   .hcard.hwg .rn.on { color: #fff; font-weight: 600; }
   .hcard.hwg .c { height: 19px; border-radius: 5px; font-size: 11.5px; }
-  /* the deck: the card on show on top, the next two stacked behind it, and those done thrown off to the left */
-  .scr.hbf ~ .fab { display: none; } /* the deck runs to the foot of the screen, so Quick Add stays on the other tabs */
-  .hflow { flex: 1; min-height: 300px; margin-top: 8px; position: relative; isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .hfc { position: absolute; inset: 0 0 16px; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 0 12px 4px; --cut: var(--card); overflow: hidden; transition: transform .38s cubic-bezier(.3, .7, .2, 1), opacity .38s ease; }
-  .hflow.still .hfc { transition: none; }
-  .hfc .hbd { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-  .hfc .hbd::-webkit-scrollbar { display: none; }
-  /* each card, as mobileHabitCardsV2 option 4: a band tinted in the habit's color (--hc) with the day's figure and a bar filling in that color, then large controls set low where the thumb is */
-  .hzt { flex: none; display: grid; margin: 0 -12px; padding: 12px 14px 14px; background: color-mix(in srgb, var(--hc) 14%, var(--card)); }
-  .hzt .nm { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #fff; }
-  .hzt .nm .ic { color: var(--hc); }
-  .hzt b { font-size: 44px; line-height: 48px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
-  .hzt > span:not(.nm) { font-size: 13px; color: var(--mut); }
-  .hzt .cb { display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: color-mix(in srgb, var(--hc) 22%, var(--card)); }
-  .hzt .cb i { display: block; height: 100%; border-radius: 3px; background: var(--hc); transition: width .3s ease; }
-  .hfc.pop .hzt .nm .ic { animation: hbpop .45s ease; }
-  @keyframes hbpop { 40% { transform: scale(1.35); } }
-  .hfc .hbd { display: flex; flex-direction: column; padding: 10px 0 8px; }
-  .hbd > :is(.hfr, .hsub) { flex: none; }
-  .hzw { flex: 1; display: flex; gap: 8px; }
-  .hzw button { flex: 1; border-radius: 14px; background: var(--raised); color: #3a4152; display: grid; place-items: center; }
-  .hzw button.on { background: rgba(59, 110, 245, .2); color: var(--acc); }
-  .hzf { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
-  .hzf .chip { height: auto; font-size: 15px; line-height: 20px; gap: 2px; border-radius: 12px; }
-  .hzf .chip i { font-size: 12.5px; line-height: 16px; }
-  .hzh { flex: 1; display: flex; flex-direction: column; }
-  .hzh .hfr { flex: 1 1 0; min-height: 0; padding: 4px 0; } /* the four rows share the card's height, so it never scrolls */
-  .hzh .hseg { flex: none; width: 170px; margin-left: auto; align-self: stretch; max-height: 44px; }
-  .hzh .hseg button { height: auto; min-height: 28px; line-height: normal; font-size: 14px; }
-  .hzm { flex: 1; display: flex; gap: 8px; }
-  .hzm button { flex: 1; border-radius: 14px; background: var(--raised); color: var(--tx); display: grid; place-items: center; align-content: center; gap: 4px; font-size: 15px; font-weight: 600; }
-  .hfin .hbd { justify-content: space-between; gap: 10px; }
-  .hfrow { flex: none; display: flex; gap: 6px; }
-  .hfrow div { flex: 1; height: 64px; border-radius: 12px; background: var(--raised); display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--tx); }
-  .hfrow .ic { color: #3a4152; }
-  .hfrow .ok { background: rgba(63, 207, 142, .14); }
-  .hfrow .ok .ic { color: var(--done); }
-  .hftwo { flex: none; display: flex; gap: 8px; }
-  .hfin .hcl { flex: none; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+  /* the day, as mobileHabitsDailyV3 option 3: one card in the rest of the screen, one line per habit with its figure, a small minus, and a large plus,
+     then Sunday's weigh-in beside Save and Submit. The sliders beside Fitness open its sheet */
+  .scr.hbf ~ .fab { display: none; } /* the card runs to the foot of the screen, so Quick Add stays on the other tabs */
+  .hcard.hday { flex: 1; min-height: 280px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
+  .hdrs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .hdl { flex: 1 0 auto; min-height: 48px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+  .hdl:last-child { border-bottom: 0; }
+  .hdl .nm { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #fff; }
+  .hdl .nm .ic { color: var(--mut); }
+  .hdl .fig { margin-left: auto; padding-right: 2px; font-size: 15px; font-weight: 600; color: #fff; }
+  .hdl .fig i { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--mut); }
+  .hdl.ok .fig { color: var(--done); }
+  .hdl .mn { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--mut); }
+  .hdl .pl { width: 52px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--raised); color: #fff; }
+  .hdtg { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--mut); }
+  .hdtg.on { background: var(--raised); color: #fff; }
+  .hdft { flex: none; display: flex; gap: 8px; }
+  .hdwt { flex: none; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 6px; border-radius: 12px; background: color-mix(in srgb, #f5c84b 14%, var(--card)); }
+  .hdwt .ic { color: #f5c84b; }
+  .hdwt input { width: 46px; height: 32px; border: 0; border-radius: 8px; background: var(--raised); color: var(--tx); font: inherit; font-size: 15px; font-weight: 600; text-align: center; outline: none; }
+  .hdwt input::placeholder { color: var(--mut); font-weight: 400; }
+  .hbsh h3 { display: flex; align-items: center; gap: 8px; }
+  .hbsh .hfr { min-height: 46px; }
   .savebar { flex: none; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--body); }
   .sv { flex: 1; height: 46px; line-height: 46px; border-radius: 12px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; text-align: center; }
   .sv.ghost { flex: none; width: 96px; background: var(--raised); color: var(--tx); }
@@ -1007,7 +987,7 @@ TAB.Shopping = `<path ${K(2.6)} d="M2 3.5h3l.8 3"/><path ${FS} d="M5.8 6.5h15.4l
 /* the tab bar: Notes is the third word of Tasks, so its icon is used only on Home. CucuBarri's Shopping and Strength tabs are Tasks held on those views */
 const CB = document.documentElement.classList.contains("cb");
 const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Home", "Calendar", "Habits", "Tasks", "Yoni"];
-const UI = { down: `<path d="m6 9 6 6 6-6"/>`, plus:`<path d="M12 5v14M5 12h14"/>`, minus: `<path d="M5 12h14"/>`, left: `<path d="m15 5-7 7 7 7"/>`, right: `<path d="m9 5 7 7-7 7"/>`, filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, check: `<path d="m5 12.5 4.5 4.5L19 7"/>`, trash: `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>`,bottle: `<path ${F} d="M9.5 2h5v3.2l2 2.6V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V7.8l2-2.6z"/>` };
+const UI = { down: `<path d="m6 9 6 6 6-6"/>`, plus:`<path d="M12 5v14M5 12h14"/>`, minus: `<path d="M5 12h14"/>`, left: `<path d="m15 5-7 7 7 7"/>`, right: `<path d="m9 5 7 7-7 7"/>`, filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, check: `<path d="m5 12.5 4.5 4.5L19 7"/>`, sliders: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`, scale: `<rect ${F} x="3" y="3" width="18" height="18" rx="4"/><path fill="none" stroke="var(--cut)" stroke-width="2" d="M8 9a5 5 0 0 1 8 0M12 9l1.5-2"/>`, trash: `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>`,bottle: `<path ${F} d="M9.5 2h5v3.2l2 2.6V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V7.8l2-2.6z"/>` };
 /* the five habit categories */
 const CI = {
   water: `<path ${F} d="M12 2.5c3.5 4.2 6.5 7.6 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.9 3-7.3 6.5-11.5z"/>`,
@@ -2270,7 +2250,7 @@ function hwRead(lines) {
 }
 /* week is the Monday on show and day the day open in the form; on is the date they were last set to today.
    cur is the week in the file and hist the archive. drafts holds each unsaved day's form by date, and is kept on this phone until that day is saved or discarded */
-const hb = { cur: null, hist: [], goals: [], week: "", day: "", on: "", drafts: {}, at: {}, busy: false, closing: false, view: "Habits", idx: 0, shown: 0, pop: "", next: 0 };
+const hb = { cur: null, hist: [], goals: [], week: "", day: "", on: "", drafts: {}, at: {}, busy: false, closing: false, view: "Habits", fit: false };
 const hbMonday = s => addDays(s, -((atNoon(s).getDay() + 6) % 7));
 const hbIndex = s => Math.round((atNoon(s) - atNoon(hbMonday(s))) / 864e5);
 /* only the open week can be logged: the week in the file, until it is closed, or the week of today when the file holds none */
@@ -2431,11 +2411,11 @@ function drawMeditation() {
   $("savebar").hidden = true; $("scr").classList.remove("hbs", "hbf");
   medPaint();
 }
-/* the five habits in the order a day is filled in, one card each, then a last card with Save Draft and Submit. As mobileHabitsFlowV1 option 2 */
+/* the five habits in the order a day is filled in, one line each in one card, as mobileHabitsDailyV3 option 3 with the Fitness toggle from option 2 */
 const HB_ORDER = ["fitness", "mental", "food", "water", "habits"].map(k => HB_CATS.find(c => c.k === k));
 const HB_KEY = ["M", "T", "W", "R", "F", "S", "s"];
-/* a card whose entry is whole moves on by itself; Fitness has no full mark, so it is swiped on by hand */
-const HB_DONE = { fitness: () => false, mental: f => f.med >= 15, food: f => f.food.every(v => v != null), water: f => f.water >= 4, habits: f => f.rules.every(v => v != null) };
+/* a line whose entry is whole shows its figure in green */
+const HB_DONE = { fitness: f => hwScore(f).fitness > 0, mental: f => f.med >= 15, food: f => f.food.every(v => v != null), water: f => f.water >= 4, habits: f => f.rules.every(v => v != null) };
 /* a bar is red under half the week's target, amber to 80%, and green from there */
 const hbTone = p => p >= .8 ? "var(--done)" : p >= .5 ? "#f5c84b" : "var(--flag)";
 function drawHabits() {
@@ -2459,9 +2439,8 @@ function drawHabits() {
   const at = hb.at[d.date] ? ` at ${hb.at[d.date]}` : "";
   const last = hb.week >= hbOpen();
   const head = `<div class="hcard top hbtop">${ring}<div class="strip"><button type="button" class="nv" data-hb="week" data-a="-1" aria-label="Week before">${svg(UI.left, 14, 2.6)}</button>${days.map((x, i) => `<button type="button" class="dy num${x.date === d.date ? " sel" : ""}${x.st === "off" ? " off" : ""}" data-hb="day" data-a="${x.date}"${x.date === d.date ? ' aria-current="true"' : ""}>${HB_KEY[i]}<b>${atNoon(x.date).getDate()}</b>${x.st && x.st !== "off" ? `<em class="${x.st}"></em>` : ""}</button>`).join("")}<button type="button" class="nv${last ? " off" : ""}" data-hb="week" data-a="1" aria-label="Week after"${last ? ' aria-disabled="true"' : ""}>${svg(UI.right, 14, 2.6)}</button></div></div>`;
-  /* the week as bars, each tapped to open its card, and as a grid by day, swiped between with the other hanging in the margin. The open card's habit is lit in both */
-  const on = (HB_ORDER[hb.idx] || {}).k;
-  const bars = `<div class="hcard hbp hbars">${HB_ORDER.map((c, i) => `<button type="button" class="hbr${c.k === on ? " on" : ""}" data-hb="card" data-a="${i}">${svg(CI[c.k], 14)}<span class="nm">${c.name}</span><div class="hbar grow"><i style="width:${part(c) * 100}%;background:${hbTone(part(c))}"></i><u style="left:${live.length / 7 * 100}%"></u></div><span class="val num">${Math.round(part(c) * 100)}%</span></button>`).join("")}</div>`;
+  /* the week as bars and as a grid by day, swiped between with the other hanging in the margin */
+  const bars = `<div class="hcard hbp hbars">${HB_ORDER.map(c => `<div class="hbr">${svg(CI[c.k], 14)}<span class="nm">${c.name}</span><div class="hbar grow"><i style="width:${part(c) * 100}%;background:${hbTone(part(c))}"></i><u style="left:${live.length / 7 * 100}%"></u></div><span class="val num">${Math.round(part(c) * 100)}%</span></div>`).join("")}</div>`;
   /* one day's total for one category; a day with nothing logged is a dashed blank */
   const cell = (c, x) => {
     const sel = x.date === d.date ? " sel" : "";
@@ -2469,89 +2448,36 @@ function drawHabits() {
     const v = x.score[c.k];
     return `<span class="c num${sel}" style="${HB_SHADE[HB_RULE[c.k](v)]}">${v}</span>`;
   };
-  const grid = `<div class="hcard hbp hwg"><span></span>${days.map((x, i) => `<button type="button" class="wd${x.date === d.date ? " sel" : ""}${x.st === "off" ? " off" : ""}" data-hb="day" data-a="${x.date}">${HB_KEY[i]}</button>`).join("")}${HB_ORDER.map(c => `<span class="rn${c.k === on ? " on" : ""}">${c.name}</span>${days.map(x => cell(c, x)).join("")}`).join("")}</div>`;
-  /* the cards' controls */
-  const tone = v => v === 2 ? "veg" : v === -2 ? "red" : v > 0 ? "good" : v < 0 ? "bad" : "mid", food = hwSum(f.food), sc = hwScore(f);
+  const grid = `<div class="hcard hbp hwg"><span></span>${days.map((x, i) => `<button type="button" class="wd${x.date === d.date ? " sel" : ""}${x.st === "off" ? " off" : ""}" data-hb="day" data-a="${x.date}">${HB_KEY[i]}</button>`).join("")}${HB_ORDER.map(c => `<span class="rn">${c.name}</span>${days.map(x => cell(c, x)).join("")}`).join("")}</div>`;
+  /* the Fitness sheet's controls */
   const step = (label, k, unit, inc) => `<div class="hfr"><span class="lb">${label}</span><div class="hstp"><button type="button" data-hb="inc" data-hap data-k="${k}" data-a="${-inc}" aria-label="Less ${label}">${svg(UI.minus, 18, 2.6)}</button><b class="num">${k === "cardio" ? hbMin(f[k]) : f[k]} <i>${unit}</i></b><button type="button" data-hb="inc" data-hap data-k="${k}" data-a="${inc}" aria-label="More ${label}">${svg(UI.plus, 18, 2.6)}</button></div></div>`;
-  /* a body part's sets, shown once the day has sets, as miles are once it has cardio */
   const parts = HB_PARTS.map((p, n) => `<div class="hfr"><span class="lb">${p}</span><div class="hstp"><button type="button" data-hb="part" data-hap data-k="${n}" data-a="-1" aria-label="Fewer ${p} sets">${svg(UI.minus, 18, 2.6)}</button><b class="num">${(f.parts || [])[n] || 0} <i>sets</i></b><button type="button" data-hb="part" data-hap data-k="${n}" data-a="1" aria-label="More ${p} sets">${svg(UI.plus, 18, 2.6)}</button></div></div>`).join("");
-  /* miles: tap the number to type it, or hold a button to run small, then fast, then faster. Weight is typed, on Sundays only */
+  /* miles, once the day has cardio: tap the number to type it, or hold a button to run small, then fast, then faster */
   const miles = `<div class="hfr"><span class="lb">Miles</span><div class="hstp"><button type="button" class="hhold" data-hb="mile" data-hap data-a="-0.01" aria-label="Fewer miles">${svg(UI.minus, 18, 2.6)}</button><input class="hin num" data-hbin="miles" inputmode="decimal" value="${f.miles.toFixed(2)}" aria-label="Miles"><button type="button" class="hhold" data-hb="mile" data-hap data-a="0.01" aria-label="More miles">${svg(UI.plus, 18, 2.6)}</button></div></div>`;
-  const weight = hbIndex(d.date) === 6 ? `<div class="hfr"><span class="lb">Weight</span><div class="hstp"><input class="hin wide num" data-hbin="wt" inputmode="decimal" placeholder="lb" value="${f.wt ?? ""}" aria-label="Weight in lb"></div></div>` : "";
-  const body = {
-    fitness: step("Resistance", "sets", "sets", 1) + (f.sets ? `<div class="hsub">${parts}</div>` : "") + step("Cardio", "cardio", "min", 1) + (f.cardio ? `<div class="hsub">${miles}</div>` : "") + weight,
-    mental: `<div class="hzm">${[-5, 5].map(v => `<button type="button" data-hb="inc" data-hap data-k="med" data-a="${v}" aria-label="${v < 0 ? "Less" : "More"} meditation">${svg(v < 0 ? UI.minus : UI.plus, 26, 2.6)}5 min</button>`).join("")}</div>`,
-    food: `<div class="hzf">${HB_MEALS.map((m, i) => { const v = f.food[i]; return `<button type="button" class="chip ${v == null ? "" : tone(v)}" data-hb="cycle" data-hap data-k="${i}">${m.name}<i>${v == null ? "Tap" : HB_STATE[v]}</i></button>`; }).join("")}</div>`,
-    water: `<div class="hzw">${[1, 2, 3, 4].map(n => `<button type="button" data-hb="water" data-hap data-a="${n}" class="${n <= f.water ? "on" : ""}" aria-label="${n} bottle${n === 1 ? "" : "s"}" aria-pressed="${n <= f.water}">${svg(UI.bottle, 56)}</button>`).join("")}</div>`,
-    habits: `<div class="hzh">${HB_RULES.map((x, i) => `<div class="hfr"><span class="lb">${x.name}</span><div class="hseg">${[[1, "Yes", "good"], [0, "No", "bad"]].map(o => `<button type="button" data-hb="set" data-hap data-k="${i}" data-a="${o[0]}" class="${f.rules[i] === o[0] ? o[2] : ""}" aria-pressed="${f.rules[i] === o[0]}">${o[1]}</button>`).join("")}</div></div>`).join("")}</div>`
-  };
-  /* each habit's mark color, with food orange so green means done only, and the day's figure: the number, what it counts, and how full the bar is. Fitness is full at a top day's points */
-  const HC = { fitness: "var(--flag)", mental: "var(--acc)", food: "#f79a3e", water: "var(--blue)", habits: "#f5c84b" };
-  const ate = f.food.filter(v => v != null).length, said = f.rules.filter(v => v != null).length;
-  const fig = {
-    fitness: [sc.fitness, "points", sc.fitness / HB_CATS.find(c => c.k === "fitness").top],
-    mental: [f.med, "of 15 min", f.med / 15],
-    food: [`${food > 0 ? "+" : ""}${food}`, `${ate} of ${HB_MEALS.length} meals`, ate / HB_MEALS.length],
-    water: [f.water, "of 4 bottles", f.water / 4],
-    habits: [hwSum(f.rules), `of ${HB_RULES.length} habits`, said / HB_RULES.length]
-  };
-  const band = (icon, label, [n, sub, p]) => `<div class="hzt"><span class="nm">${icon}${label}</span><b class="num">${n}</b><span>${sub}</span><span class="cb"><i style="width:${Math.max(0, Math.min(1, p)) * 100}%"></i></span></div>`;
-  const fine = HB_ORDER.filter(c => HB_DONE[c.k](f) || (c.k === "fitness" && sc.fitness > 0)).length;
-  /* the open week can be closed from its Sunday, on the last card. Once it has ended the card moves to the top, as nothing new is logged until it is closed */
-  const sun = addDays(hb.week, 6), none = days.filter(x => x.st !== "draft" && x.st !== "saved").map(x => wkDay(x.date)), ended = canLog && now > sun;
-  const close = !canLog || !hb.cur || now < sun ? "" : `<div class="hcard hcl">${hb.closing ? `<span>${none.length === 7 ? "Nothing is logged, so no week is added to the history." : `${7 - none.length} of 7 days are logged.${none.length ? ` ${hbList(none)} ${none.length > 1 ? "have" : "has"} nothing logged.` : ""}`} A closed week cannot be reopened. A clean week starts for ${monDay([addDays(hb.week, 7), hbMonday(now)].sort()[1])}.</span><div class="two"><button type="button" class="sv ghost" data-hb="closeno">Cancel</button><button type="button" class="sv" data-hb="closeyes">Close Week</button></div>`
-    : `<span>${ended ? "This week has ended. Close it to start the next one." : "Finished logging? Closing saves this week to the history and starts a clean one."}</span><button type="button" class="sv${hb.busy ? " off" : ""}" data-hb="close">${hb.busy ? "Working…" : "Close Week"}</button>`}</div>`;
-  /* unsaved changes: Save Draft and Submit. A draft in the file: a ticked Draft saved and Submit. A submitted day: a ticked Submitted */
+  /* the day: one line per habit with its figure, a small minus, and a large plus. Food and Habits count the meals and habits marked,
+     and + marks the next one Healthy or Yes. The sliders beside Fitness open its sheet, with Cardio and then the body parts */
+  const fig = { fitness: [f.sets, "sets"], mental: [f.med, "min"], food: [f.food.filter(v => v != null).length, `of ${HB_MEALS.length}`], water: [f.water, "of 4"], habits: [f.rules.filter(v => v != null).length, `of ${HB_RULES.length}`] };
+  const lines = HB_ORDER.map(c => `<div class="hdl${HB_DONE[c.k](f) ? " ok" : ""}"><span class="nm">${svg(CI[c.k], 18)}${c.name}</span>${c.k === "fitness" ? `<button type="button" class="hdtg${hb.fit ? " on" : ""}" data-hb="fit" aria-label="Cardio and body parts">${svg(UI.sliders, 17, 2.4)}</button>` : ""}<b class="fig num">${fig[c.k][0]} <i>${fig[c.k][1]}</i></b><button type="button" class="mn" data-hb="step" data-hap data-k="${c.k}" data-a="-1" aria-label="Less ${c.name}">${svg(UI.minus, 16, 2.6)}</button><button type="button" class="pl" data-hb="step" data-hap data-k="${c.k}" data-a="1" aria-label="More ${c.name}">${svg(UI.plus, 20, 2.8)}</button></div>`).join("");
+  /* Sunday's weigh-in sits beside Save and Submit. On the open week's Sunday, Submit Week submits the day and closes the week */
+  const sun = addDays(hb.week, 6), wkEnd = canLog && hb.cur && hb.cur.week === hb.week && d.date === sun && now >= sun;
+  const weigh = canLog && d.date === sun ? `<label class="hdwt">${svg(UI.scale, 18)}<input class="num" data-hbin="wt" inputmode="decimal" placeholder="lb" value="${f.wt ?? ""}" aria-label="Weight in lb"></label>` : "";
+  /* unsaved changes: Save and Submit. A draft in the file: a ticked Draft and Submit. A submitted day: a ticked Submitted */
   const tick = t => `<span class="sv ghost half saved ico">${svg(UI.check, 18, 2.6)}${t}</span>`, busy = k => hb.busy === k ? "Saving…" : "";
   const send = !canLog ? `<span class="sv off">Archived week</span>`
+    : wkEnd ? (mine ? `<button type="button" class="sv ghost half" data-hb="draft">${busy("Draft") || "Save"}</button>` : d.st === "draft" ? tick("Draft") : d.st === "saved" ? tick("Submitted") : "")
+      + `<button type="button" class="sv${hb.busy === true ? " off" : ""}" data-hb="saveweek">${busy("Saved") || (hb.busy === true ? "Working…" : "Submit Week")}</button>`
     : d.st === "saved" && !mine ? `<span class="sv saved ico">${svg(UI.check, 18, 2.6)}${name} submitted${at}</span>`
-    : (mine ? `<button type="button" class="sv ghost half" data-hb="draft">${busy("Draft") || "Save Draft"}</button>` : d.st === "draft" ? tick(`Draft saved`) : "")
+    : (mine ? `<button type="button" class="sv ghost half" data-hb="draft">${busy("Draft") || "Save"}</button>` : d.st === "draft" ? tick("Draft") : "")
       + `<button type="button" class="sv${mine || d.st === "draft" ? "" : " off"}" data-hb="save">${busy("Saved") || (mine ? "Submit" : `Submit ${name}`)}</button>`;
-  const cards = HB_ORDER.map(c => `<div class="hfc${HB_DONE[c.k](f) ? " ok" : ""}${hb.pop === c.k ? " pop" : ""}" style="--hc:${HC[c.k]}">${band(svg(CI[c.k], 18), c.name, fig[c.k])}<div class="hbd">${body[c.k]}</div></div>`);
-  cards.push(`<div class="hfc hfin" style="--hc:var(--done)">${band(svg(UI.check, 18, 2.8), `All done for ${d.date === now ? "today" : name}`, [fine, "of 5 habits", fine / 5])}<div class="hbd"><div class="hfrow">${HB_ORDER.map(c => `<div class="${HB_DONE[c.k](f) || (c.k === "fitness" && sc.fitness > 0) ? "ok" : ""}">${svg(CI[c.k], 18)}<span class="num">${sc[c.k]}</span></div>`).join("")}</div><div class="hftwo">${send}</div>${ended ? "" : close}</div></div>`);
-  const pg = $("hpg"), keep = pg ? pg.scrollLeft : 0, tops = [...document.querySelectorAll(".hfc .hbd")].map(b => b.scrollTop);
-  $("main").innerHTML = segBar(["Habits", "Meditation"], hb.view, "hb", "view") + `<div class="hb hbf">${head}${ended ? close : ""}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hflow" id="hflow">${cards.join("")}</div></div>`;
-  $("hpg").scrollLeft = keep; document.querySelectorAll(".hfc .hbd").forEach((b, i) => { if (tops[i]) b.scrollTop = tops[i]; });
+  const pg = $("hpg"), keep = pg ? pg.scrollLeft : 0, sh = document.querySelector(".hbsh"), top = sh ? sh.scrollTop : 0;
+  $("main").innerHTML = segBar(["Habits", "Meditation"], hb.view, "hb", "view") + `<div class="hb hbf">${head}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hcard hday"><div class="hdrs">${lines}</div><div class="hdft">${weigh}${send}</div></div></div>`;
+  $("hpg").scrollLeft = keep;
+  if (hb.fit) {
+    $("sheet").innerHTML = `<div class="dim" data-hb="fit"></div><div class="bs hbsh"><div class="grab"></div><h3>${svg(CI.fitness, 18)}Fitness</h3><div>${step("Cardio", "cardio", "min", 1)}${f.cardio ? `<div class="hsub">${miles}</div>` : ""}${parts}</div><button type="button" class="sv" data-hb="fit">Done</button></div>`;
+    $("sheet").hidden = false; document.querySelector(".hbsh").scrollTop = top;
+  } else if (sh) closeSheet();
   $("savebar").hidden = true; $("scr").classList.remove("hbs"); $("scr").classList.add("hbf");
-  /* the deck is drawn where it was, then moves to the open card, so a change of card slides */
-  hbPlace(hb.shown, false);
-  if (hb.idx !== hb.shown) requestAnimationFrame(() => requestAnimationFrame(() => { hbPlace(hb.idx, true); hb.shown = hb.idx; }));
 }
-/* the card on show sits on top, those done are thrown off to the left, and the next two wait stacked behind it */
-function hbPlace(i, anim, dx = 0) {
-  const fl = $("hflow"); if (!fl) return;
-  fl.classList.toggle("still", !anim);
-  [...fl.children].forEach((c, n) => {
-    const d = n - i;
-    c.style.zIndex = 9 - Math.abs(d);
-    c.style.opacity = d < 0 || d > 2 ? 0 : 1;
-    c.style.pointerEvents = d ? "none" : "";
-    c.style.transform = d < 0 ? "translateX(-115%) rotate(-6deg)" : d === 0 ? `translateX(${dx}px) rotate(${dx / 40}deg)` : `translateY(${d * 8}px) scale(${1 - d * .04})`;
-  });
-}
-/* swipe the deck: past a fifth of the card it moves on or back. The tap a swipe ends on is dropped */
-let hbDrag = false;
-document.addEventListener("pointerdown", e => {
-  const fl = e.target.closest && e.target.closest("#hflow");
-  if (!fl || e.target.closest("input, .hhold")) return;
-  const x0 = e.clientX, y0 = e.clientY, n = fl.children.length;
-  let dx = 0, on = false;
-  const mv = ev => {
-    const x = ev.clientX - x0, y = ev.clientY - y0;
-    if (!on && Math.abs(x) > 10 && Math.abs(x) > Math.abs(y)) on = hbDrag = true;
-    if (on) { dx = x; const edge = (hb.idx === 0 && dx > 0) || (hb.idx === n - 1 && dx < 0); hbPlace(hb.idx, false, edge ? dx / 3 : dx); }
-  };
-  const up = () => {
-    removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
-    if (!on) return;
-    const lim = fl.clientWidth / 5;
-    if (dx < -lim && hb.idx < n - 1) hb.idx++; else if (dx > lim && hb.idx > 0) hb.idx--;
-    clearTimeout(hb.next); hb.next = 0; hb.shown = hb.idx; hbPlace(hb.idx, true);
-    setTimeout(() => { hbDrag = false; if (tab === "Habits") drawHabits(); }, 400);
-  };
-  addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
-});
-document.addEventListener("click", e => { if (hbDrag) { e.stopPropagation(); e.preventDefault(); } }, true);
 async function loadHabits() {
   const [f, h] = await Promise.all([readFile(HABIT_FILE), readFile(HISTORY_FILE)]), now = today();
   if (tab !== "Habits") return;
@@ -2559,14 +2485,14 @@ async function loadHabits() {
   try { hb.drafts = JSON.parse(store.get("habit-drafts")) || hb.drafts; } catch (e) { /* nothing kept: the drafts in hand stay */ }
   /* a draft for a week that can no longer be logged is dropped */
   hb.drafts = Object.fromEntries(Object.entries(hb.drafts).filter(([date]) => hbLive(hbMonday(date))).map(([date, d]) => [date, hwForm(d)]));
-  if (hb.on !== now + hbLate()) { hb.on = now + hbLate(); hb.week = hbOpen(); hb.day = hbDayIn(hb.week); hb.idx = hb.shown = 0; }
+  if (hb.on !== now + hbLate()) { hb.on = now + hbLate(); hb.week = hbOpen(); hb.day = hbDayIn(hb.week); hb.fit = false; }
   status(f.at ? `Offline. Showing habits loaded ${f.at}; a draft is kept on this phone and can be saved once you reconnect.` : "Synced " + stamp().split(", ").pop(), f.at ? "err" : "ok");
   drawHabits(); $("fab").hidden = offline;
 }
 /* only the day's own row is rewritten, so every other line stays as the laptop wrote it. Save Draft writes it with Status Draft and Submit with Saved;
    a draft already in the file is submitted as it stands. The bar shows the time the file took it, so the screen can be left with confidence */
 const hbNewLow = (date, wt) => { const prior = [...hb.hist.flatMap(r => r.days.flat()).filter(x => x.startsWith("Wt")).map(x => +x.slice(2))].filter(Boolean); return prior.length && wt < Math.min(...prior); };
-function hbSave(kind) {
+function hbSave(kind, close) {
   const date = hb.day, week = hbMonday(date), di = hbIndex(date), filed = hbFiled(date), f = hb.drafts[date] || (kind === "Saved" && filed.st === "draft" ? filed.f : null);
   if (!f || hb.busy || !hbLive(week) || date > today()) return;
   hb.busy = kind; drawHabits();
@@ -2579,6 +2505,7 @@ function hbSave(kind) {
     return f;
   }, `Phone: habits ${kind === "Draft" ? "draft " : ""}for ${fullDay(date)}`, (item, lines) => { hb.cur = hwRead(lines); hb.at[date] = stamp().split(", ").pop(); delete hb.drafts[date]; hbKeep(); }).then(item => {
     hb.busy = false;
+    if (item && close) { hbClose(); return; }
     if (item && kind === "Saved" && item.wt && hbNewLow(date, item.wt)) win({ em: "🎉", head: `New low: ${item.wt} lb`, sub: "Lightest weigh-in so far", party: true });
     else if (item && kind === "Saved" && !CB) kindleToast();
     if (tab !== "Habits") return;
@@ -2630,14 +2557,15 @@ function hbAct(act, k, a) {
   const now = today();
   if (act === "save") { hbSave("Saved"); return; }
   if (act === "draft") { hbSave("Draft"); return; }
-  if (act === "view") { hb.view = a; $("scr").scrollTop = 0; drawHabits(); return; }
-  if (act === "card") { clearTimeout(hb.next); hb.next = 0; hb.idx = +a; drawHabits(); return; }
+  if (act === "view") { hb.view = a; if (hb.fit) { hb.fit = false; closeSheet(); } $("scr").scrollTop = 0; drawHabits(); return; }
+  if (act === "fit") { hb.fit = !hb.fit; drawHabits(); return; }
   if (act === "med") { medToggle(); return; }
   if (act === "medreset") { medReset(); return; }
   if (act === "medlen") { if (!med.ctx) { med.len = +a; store.set("med-len", a); drawMeditation(); } return; }
   if (hb.busy) return;
-  if (act === "day") { if (a > now) return; hb.day = a; hb.idx = hb.shown = 0; }
-  else if (act === "week") { const w = addDays(hb.week, 7 * a); if (w > hbOpen()) return; hb.week = w; hb.day = w === hbOpen() ? hbDayIn(w) : addDays(w, 6); hb.idx = hb.shown = 0; hb.closing = false; }
+  if (act === "saveweek") { const left = Object.keys(hb.drafts).filter(x => hbMonday(x) === hbOpen() && x !== hb.day).sort()[0]; if (left) { status(`Save or discard the draft for ${fullDay(left)} before closing the week.`, "err"); $("scr").scrollTop = 0; return; } if (hb.drafts[hb.day] || hbFiled(hb.day).st === "draft") hbSave("Saved", true); else hbClose(); return; }
+  if (act === "day") { if (a > now) return; hb.day = a; hb.fit = false; }
+  else if (act === "week") { const w = addDays(hb.week, 7 * a); if (w > hbOpen()) return; hb.week = w; hb.day = w === hbOpen() ? hbDayIn(w) : addDays(w, 6); hb.fit = false; hb.closing = false; }
   else if (act === "discard") { delete hb.drafts[hb.day]; hbKeep(); }
   else if (act === "close") {
     const left = Object.keys(hb.drafts).filter(x => hbMonday(x) === hbOpen()).sort()[0];
@@ -2650,8 +2578,12 @@ function hbAct(act, k, a) {
   else if (hb.day > now) { status("That day has not started yet.", "err"); return; }
   else {
     /* any change makes the day a draft; changing it back to what is in the file drops the draft */
-    const was = hbFiled(hb.day).f, f = hb.drafts[hb.day] || hwForm(was), ck = (HB_ORDER[hb.idx] || {}).k, full = ck && HB_DONE[ck](hb.drafts[hb.day] || was);
-    if (act === "water") f.water = f.water === +a ? +a - 1 : +a;
+    const was = hbFiled(hb.day).f, f = hb.drafts[hb.day] || hwForm(was), list = act === "step" && { food: f.food, habits: f.rules }[k];
+    /* a line's minus and plus: Fitness moves sets and Mental five minutes, while Food and Habits mark the next meal or habit Healthy or Yes and clear the last one marked */
+    if (act === "step" && (k === "fitness" || k === "mental")) { act = "inc"; a = String(+a * (k === "mental" ? 5 : 1)); k = k === "mental" ? "med" : "sets"; }
+    if (act === "step" && k === "water") f.water = Math.max(0, Math.min(4, f.water + +a));
+    else if (list) { if (+a > 0) { const i = list.indexOf(null); if (i >= 0) { list[i] = 1; if (k === "food") { act = "cycle"; k = i; } } } else { const i = list.findLastIndex(v => v != null); if (i >= 0) list[i] = null; } }
+    else if (act === "water") f.water = f.water === +a ? +a - 1 : +a;
     else if (act === "cycle") { const o = HB_MEALS[k].x ? [null, 2, 1, 0, -1, -2] : [null, 1, 0, -1]; f.food[k] = o[(o.indexOf(f.food[k]) + 1) % o.length]; }
     else if (act === "mile") { if (Date.now() - hbHeld < 400) return; f.miles = hbRound(Math.max(0, f.miles + +a)); }
     else if (act === "set") f.rules[k] = f.rules[k] === +a ? null : +a;
@@ -2661,13 +2593,7 @@ function hbAct(act, k, a) {
     if (JSON.stringify(f) === JSON.stringify(hwForm(was))) delete hb.drafts[hb.day]; else hb.drafts[hb.day] = f;
     hbKeep();
     const before = hb.wk || {};
-    /* a change that completes the open card pops its icon, then the deck moves on, so the thumb stays in place. A further change before it moves waits again.
-       Food stays put, as each meal is cycled through its options to the one wanted, and is swiped on by hand */
-    const wait = hb.next; clearTimeout(hb.next); hb.next = 0;
-    const whole = ck && HB_DONE[ck](f);
-    if (whole && !full) hb.pop = ck;
-    if (whole && ck !== "food" && (!full || wait)) hb.next = setTimeout(() => { hb.next = 0; if (tab === "Habits" && hb.view === "Habits" && (HB_ORDER[hb.idx] || {}).k === ck) { hb.idx++; drawHabits(); } }, 700);
-    buzz(); drawHabits(); hb.pop = ""; hbWin(act, k, +a, f, before);
+    buzz(); drawHabits(); hbWin(act, k, +a, f, before);
     return;
   }
   drawHabits();
@@ -2710,7 +2636,7 @@ function hbWin(act, k, a, f, before) {
     else win({ em: "😔", head: `Unhealthy ${meal}`, sub: "The next meal is a fresh start", pct: w.pct, was: w.was, sad: true });
   }
 }
-function leaveHabits() { $("hdnight").hidden = true; $("savebar").hidden = true; $("savebar").classList.remove("shb"); $("scr").classList.remove("hbs", "hbf"); $("nbar").hidden = true; $("scr").style.paddingBottom = ""; }
+function leaveHabits() { if (hb.fit) { hb.fit = false; closeSheet(); } $("hdnight").hidden = true; $("savebar").hidden = true; $("savebar").classList.remove("shb"); $("scr").classList.remove("hbs", "hbf"); $("nbar").hidden = true; $("scr").style.paddingBottom = ""; }
 
 /* ---------- Yoni, its own tab: fatherRegistry.md, read and checked off as the desktop's Yoni screen does (yoDay, yoWeek, yoOn, yoNow in mattOs.html).
    A check writes the Eastern date into the row's Done cell and counts only while that date is today, or this week for the Weekly tables, so nothing has to run at midnight.
