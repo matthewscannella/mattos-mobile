@@ -644,9 +644,9 @@
   /* the day, as mobileHabitsDailyV3 option 3: one card in the rest of the screen, one line per habit with its figure, a small minus, and a large plus,
      then Sunday's weigh-in beside Save and Submit. The sliders beside Fitness open its sheet */
   .scr.hbf ~ .fab { display: none; } /* the card runs to the foot of the screen, so Quick Add stays on the other tabs */
-  .hcard.hday { flex: 1; min-height: 280px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
+  .hcard.hday { flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
   .hdrs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .hdl { flex: 1 0 auto; min-height: 48px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+  .hdl { flex: 1 1 0; min-height: 40px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
   .hdl:last-child { border-bottom: 0; }
   .hdl .nm { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #fff; }
   .hdl .nm .ic { color: var(--mut); }
@@ -664,6 +664,9 @@
   .hdwt input::placeholder { color: var(--mut); font-weight: 400; }
   .hbsh h3 { display: flex; align-items: center; gap: 8px; }
   .hbsh .hfr { min-height: 46px; }
+  .hzf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hzf .chip { height: 62px; font-size: 15px; line-height: 20px; gap: 2px; border-radius: 12px; }
+  .hzf .chip i { font-size: 12.5px; line-height: 16px; }
   .savebar { flex: none; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--body); }
   .sv { flex: 1; height: 46px; line-height: 46px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; text-align: center; }
   .sv.ghost { flex: none; width: 96px; background: var(--raised); color: var(--tx); }
@@ -2268,7 +2271,7 @@ function hwRead(lines) {
 }
 /* week is the Monday on show and day the day open in the form; on is the date they were last set to today.
    cur is the week in the file and hist the archive. drafts holds each unsaved day's form by date, and is kept on this phone until that day is saved or discarded */
-const hb = { cur: null, hist: [], goals: [], week: "", day: "", on: "", drafts: {}, at: {}, busy: false, closing: false, view: "Habits", fit: false };
+const hb = { cur: null, hist: [], goals: [], week: "", day: "", on: "", drafts: {}, at: {}, busy: false, closing: false, view: "Habits", fit: "" }; /* fit: the sheet open over the day, "fitness", "food", or none */
 const hbMonday = s => addDays(s, -((atNoon(s).getDay() + 6) % 7));
 const hbIndex = s => Math.round((atNoon(s) - atNoon(hbMonday(s))) / 864e5);
 /* only the open week can be logged: the week in the file, until it is closed, or the week of today when the file holds none */
@@ -2473,9 +2476,9 @@ function drawHabits() {
   /* miles, once the day has cardio: tap the number to type it, or hold a button to run small, then fast, then faster */
   const miles = `<div class="hfr"><span class="lb">Miles</span><div class="hstp"><button type="button" class="hhold" data-hb="mile" data-hap data-a="-0.01" aria-label="Fewer miles">${svg(UI.minus, 18, 2.6)}</button><input class="hin num" data-hbin="miles" inputmode="decimal" value="${f.miles.toFixed(2)}" aria-label="Miles"><button type="button" class="hhold" data-hb="mile" data-hap data-a="0.01" aria-label="More miles">${svg(UI.plus, 18, 2.6)}</button></div></div>`;
   /* the day: one line per habit with its figure, a small minus, and a large plus. Food and Habits count the meals and habits marked,
-     and + marks the next one Healthy or Yes. The sliders beside Fitness open its sheet, with Cardio and then the body parts */
+     and + marks the next one Healthy or Yes. The sliders beside Fitness open its sheet, with Cardio and then the body parts, and those beside Food a sheet with each meal */
   const fig = { fitness: [f.sets, "sets"], mental: [f.med, "min"], food: [f.food.filter(v => v != null).length, `of ${HB_MEALS.length}`], water: [f.water, "of 4"], habits: [f.rules.filter(v => v != null).length, `of ${HB_RULES.length}`] };
-  const lines = HB_ORDER.map(c => `<div class="hdl${HB_DONE[c.k](f) ? " ok" : ""}"><span class="nm">${svg(CI[c.k], 18)}${c.name}</span>${c.k === "fitness" ? `<button type="button" class="hdtg${hb.fit ? " on" : ""}" data-hb="fit" aria-label="Cardio and body parts">${svg(UI.sliders, 17, 2.4)}</button>` : ""}<b class="fig num">${fig[c.k][0]} <i>${fig[c.k][1]}</i></b><button type="button" class="mn" data-hb="step" data-hap data-k="${c.k}" data-a="-1" aria-label="Less ${c.name}">${svg(UI.minus, 16, 2.6)}</button><button type="button" class="pl" data-hb="step" data-hap data-k="${c.k}" data-a="1" aria-label="More ${c.name}">${svg(UI.plus, 20, 2.8)}</button></div>`).join("");
+  const lines = HB_ORDER.map(c => `<div class="hdl${HB_DONE[c.k](f) ? " ok" : ""}"><span class="nm">${svg(CI[c.k], 18)}${c.name}</span>${c.k === "fitness" || c.k === "food" ? `<button type="button" class="hdtg${hb.fit === c.k ? " on" : ""}" data-hb="fit" data-a="${c.k}" aria-label="${c.k === "food" ? "Each meal" : "Cardio and body parts"}">${svg(UI.sliders, 17, 2.4)}</button>` : ""}<b class="fig num">${fig[c.k][0]} <i>${fig[c.k][1]}</i></b><button type="button" class="mn" data-hb="step" data-hap data-k="${c.k}" data-a="-1" aria-label="Less ${c.name}">${svg(UI.minus, 16, 2.6)}</button><button type="button" class="pl" data-hb="step" data-hap data-k="${c.k}" data-a="1" aria-label="More ${c.name}">${svg(UI.plus, 20, 2.8)}</button></div>`).join("");
   /* Sunday's weigh-in sits beside Save and Submit. On the open week's Sunday, Submit Week submits the day and closes the week */
   const sun = addDays(hb.week, 6), wkEnd = canLog && hb.cur && hb.cur.week === hb.week && d.date === sun && now >= sun;
   const weigh = canLog && d.date === sun ? `<label class="hdwt">${svg(UI.scale, 18)}<input class="num" data-hbin="wt" inputmode="decimal" placeholder="lb" value="${f.wt ?? ""}" aria-label="Weight in lb"></label>` : "";
@@ -2490,7 +2493,13 @@ function drawHabits() {
   const pg = $("hpg"), keep = pg ? pg.scrollLeft : 0, sh = document.querySelector(".hbsh"), top = sh ? sh.scrollTop : 0;
   $("main").innerHTML = segBar(["Habits", "Meditation"], hb.view, "hb", "view") + `<div class="hb hbf">${head}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hcard hday"><div class="hdrs">${lines}</div><div class="hdft">${weigh}${send}</div></div></div>`;
   $("hpg").scrollLeft = keep;
-  if (hb.fit) {
+  /* the Food sheet: one chip per meal, a tap moves it to its next state, as the Food line's + does for the next meal */
+  const tone = v => v == null ? "" : v === 2 ? "veg" : v === -2 ? "red" : v > 0 ? "good" : v < 0 ? "bad" : "mid";
+  const meals = `<div class="hzf">${HB_MEALS.map((m, i) => `<button type="button" class="chip ${tone(f.food[i])}" data-hb="cycle" data-hap data-k="${i}">${m.name}<i>${f.food[i] == null ? "Tap" : HB_STATE[f.food[i]]}</i></button>`).join("")}</div>`;
+  if (hb.fit === "food") {
+    $("sheet").innerHTML = `<div class="dim" data-hb="fit"></div><div class="bs hbsh"><div class="grab"></div><h3>${svg(CI.food, 18)}Food</h3>${meals}<button type="button" class="sv" data-hb="fit">Done</button></div>`;
+    $("sheet").hidden = false;
+  } else if (hb.fit) {
     $("sheet").innerHTML = `<div class="dim" data-hb="fit"></div><div class="bs hbsh"><div class="grab"></div><h3>${svg(CI.fitness, 18)}Fitness</h3><div>${step("Cardio", "cardio", "min", 1)}${f.cardio ? `<div class="hsub">${miles}</div>` : ""}${parts}</div><button type="button" class="sv" data-hb="fit">Done</button></div>`;
     $("sheet").hidden = false; document.querySelector(".hbsh").scrollTop = top;
   } else if (sh) closeSheet();
@@ -2576,7 +2585,7 @@ function hbAct(act, k, a) {
   if (act === "save") { hbSave("Saved"); return; }
   if (act === "draft") { hbSave("Draft"); return; }
   if (act === "view") { hb.view = a; if (hb.fit) { hb.fit = false; closeSheet(); } $("scr").scrollTop = 0; drawHabits(); return; }
-  if (act === "fit") { hb.fit = !hb.fit; drawHabits(); return; }
+  if (act === "fit") { hb.fit = a && hb.fit !== a ? a : ""; drawHabits(); return; }
   if (act === "med") { medToggle(); return; }
   if (act === "medreset") { medReset(); return; }
   if (act === "medlen") { if (!med.ctx) { med.len = +a; store.set("med-len", a); drawMeditation(); } return; }
