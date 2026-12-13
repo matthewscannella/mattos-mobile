@@ -1698,6 +1698,24 @@ function tkAct(act, a, el) {
   else if (act === "cancel") closeSheet();
   else if (act.startsWith("sh")) shAct(act, a);
 }
+/* drag a sheet down by its top edge, and let go past 80px to close it as a tap on the dimmed page does */
+let sd = null;
+document.addEventListener("touchstart", e => {
+  const bs = e.target.closest("#sheet .bs");
+  sd = bs && e.touches.length === 1 && e.touches[0].clientY - bs.getBoundingClientRect().top < 44 ? { bs, y: e.touches[0].clientY, dy: 0 } : null;
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!sd) return;
+  e.preventDefault();
+  sd.dy = Math.max(0, e.touches[0].clientY - sd.y);
+  sd.bs.style.transition = "none"; sd.bs.style.transform = `translateY(${sd.dy}px)`;
+}, { passive: false });
+document.addEventListener("touchend", () => {
+  if (!sd) return;
+  const { bs, dy } = sd; sd = null;
+  if (dy > 80) { $("sheet").querySelector(".dim")?.click(); return; }
+  bs.style.transition = "transform .2s"; bs.style.transform = "";
+});
 function leaveTasks() { closeSheet(); tk.menu = false; leaveHabits(); }
 /* press and hold a task, then drag it: it moves among the tasks of its own file, a drop under another day's heading moves it to that day, and a drop under one of today's part labels sets its Timing */
 let dg = null;
@@ -2592,8 +2610,7 @@ function hbAct(act, k, a) {
     else if (act === "part") { f.parts = hwForm(f).parts; if (+a > 0) { if (hwSum(f.parts) < 18) { f.parts[k]++; f.sets = Math.max(f.sets, hwSum(f.parts)); } } else if (f.parts[k]) { f.parts[k]--; f.sets = Math.max(0, f.sets - 1); } }
     if (JSON.stringify(f) === JSON.stringify(hwForm(was))) delete hb.drafts[hb.day]; else hb.drafts[hb.day] = f;
     hbKeep();
-    const before = hb.wk || {};
-    buzz(); drawHabits(); hbWin(act, k, +a, f, before);
+    buzz(); drawHabits();
     return;
   }
   drawHabits();
@@ -2623,19 +2640,6 @@ document.addEventListener("pointerdown", e => {
 });
 /* a stamp for every added set, cardio step or meditation and every healthy meal, and a sad one for an unhealthy meal */
 const HB_MEAL_EM = ["🍳", "🥗", "🍎", "🍽️", "🥤", "🍨"];
-function hbWin(act, k, a, f, before) {
-  const wk = c => { const [t, of] = hb.wk[c] || [0, 1], [w] = before[c] || [t]; return { t, of, pct: t / of, was: w / of }; };
-  if (act === "inc" && a > 0) {
-    const c = k === "med" ? "mental" : "fitness", w = wk(c);
-    win({ em: k === "cardio" ? "🏃🏻" : c === "fitness" ? "💪🏻" : "🧠", head: k === "cardio" ? `${hbMin(f.cardio)} min cardio` : c === "fitness" ? `${f.sets} set${f.sets === 1 ? "" : "s"} logged` : `${f.med} min meditation`, sub: `${w.t} of ${w.of} this week`, pct: w.pct, was: w.was });
-  } else if (act === "cycle" && f.food[k]) {
-    const meal = HB_MEALS[k].name.toLowerCase(), w = wk("food");
-    if (f.food[k] === 2) win({ em: "🥦", head: `Vegetarian ${meal}`, sub: `Food ${w.t} of ${w.of} this week`, pct: w.pct, was: w.was });
-    else if (f.food[k] === -2) win({ em: "🥩", head: `Red meat ${meal}`, sub: "The next meal is a fresh start", pct: w.pct, was: w.was, sad: true });
-    else if (f.food[k] === 1) win({ em: HB_MEAL_EM[k], head: `Healthy ${meal}`, sub: `Food ${w.t} of ${w.of} this week`, pct: w.pct, was: w.was });
-    else win({ em: "😔", head: `Unhealthy ${meal}`, sub: "The next meal is a fresh start", pct: w.pct, was: w.was, sad: true });
-  }
-}
 function leaveHabits() { if (hb.fit) { hb.fit = false; closeSheet(); } $("hdnight").hidden = true; $("savebar").hidden = true; $("savebar").classList.remove("shb"); $("scr").classList.remove("hbs", "hbf"); $("nbar").hidden = true; $("scr").style.paddingBottom = ""; }
 
 /* ---------- Yoni, its own tab: fatherRegistry.md, read and checked off as the desktop's Yoni screen does (yoDay, yoWeek, yoOn, yoNow in mattOs.html).
