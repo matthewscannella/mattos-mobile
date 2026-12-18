@@ -293,7 +293,7 @@
   .wc.on .dot { background: #fff; }
   .wc.on .dot.no { background: transparent; }
   .bks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  /* --n is the score's step, 0 to 1 (wxStep): the tile's green deepens with it */
+  /* --n is the score's step, 0 to 1 (wxFill): the tile's green deepens with it */
   .bk { display: grid; gap: 3px; align-content: start; padding: 10px; border-radius: 12px; --cut: color-mix(in srgb, #3fcf8e calc(var(--n, 0) * 40%), var(--card)); background: var(--cut); border: 1px solid color-mix(in srgb, #3fcf8e calc(var(--n, 0) * 80%), var(--rule)); min-height: 126px; }
   .bk > b { font-size: 14px; color: #fff; font-weight: 600; }
   .bk .bl { font-size: 12px; line-height: 15px; font-weight: 600; color: var(--mut); }
@@ -1218,11 +1218,9 @@ const wxScore = (feel, p, code, day) => 100
   * wxTemp(feel + (!day ? 0 : code <= 1 ? 4 : code === 2 ? 2 : 0))
   * (p <= 20 ? 1 : Math.max(0, 1 - (p - 20) / 60))
   * (code <= 2 ? 1 : code === 3 ? .9 : code <= 48 ? .7 : code <= 55 ? .4 : code >= 71 && code <= 77 ? .35 : 0);
-/* a score is held as 0 to 100 and shown as 0 to 10; it shows green from 65 (a shown 7) up, and gray below */
+/* a score is held as 0 to 100 and shown as 0 to 10; it shows green from a shown 4 (lightest) up to 10 (deepest), and gray below */
 const wx10 = s => Math.round(s / 10);
-const wxFill = s => s < 65 ? 0 : .22 + .78 * Math.pow((s - 65) / 35, 1.4);
-/* the shade of an Outdoor Score tile, 0 to 1, in five steps of the score: none below 50, then the 50s, 60s, 70s, 80s, and 90 to 100 */
-const wxStep = s => s < 50 ? 0 : Math.min(5, Math.floor((s - 50) / 10) + 1) / 5;
+const wxFill = s => wx10(s) < 4 ? 0 : (wx10(s) - 3) / 7;
 /* W is the newest forecast, or the one kept from the last load when there is no connection. It is dropped once it no longer covers today */
 let W = null, wxLive = false, wxRead = "";
 async function loadWeather() {
@@ -1293,13 +1291,13 @@ function calWeather() {
   const ap = h => `${h % 12 || 12}${h < 12 ? "a" : "p"}`, hs = wxFromNow(24), cols = [];
   hs.forEach((x, k) => {
     if (cols.filter(c => !c.night).length >= 12) return;
-    if (x.day) { cols.push({ html: `<div class="col${k ? "" : " now"}"><span class="lab num">${k ? ap(x.h) : "Now"}</span><span class="sg num${wxGood(x.score)}"${x.score >= 65 ? ` style="background:color-mix(in srgb, #3fcf8e ${Math.round(30 + wxFill(x.score) * 70)}%, var(--card))"` : ""}>${wx10(x.score)}</span><span class="wi">${wxIco(wxHourIcon(x), 20)}</span><span class="t num">${x.temp}°</span></div>` }); return; }
+    if (x.day) { cols.push({ html: `<div class="col${k ? "" : " now"}"><span class="lab num">${k ? ap(x.h) : "Now"}</span><span class="sg num${wxGood(x.score)}"${wx10(x.score) >= 4 ? ` style="background:color-mix(in srgb, #3fcf8e ${Math.round(30 + wxFill(x.score) * 70)}%, var(--card))"` : ""}>${wx10(x.score)}</span><span class="wi">${wxIco(wxHourIcon(x), 20)}</span><span class="t num">${x.temp}°</span></div>` }); return; }
     if (k && !hs[k - 1].day) return;
     if (hs.slice(k).some(y => y.day)) cols.push({ night: true, html: `<div class="col night"><span class="lab"></span><span class="sg">${wxIco("moon", 13)}</span></div>` });
   });
   const bar = `<div class="tbar">${cols.map(c => c.html).join("")}</div>`;
   /* a tapped tile shows its hour by hour breakout beneath, as a tapped third of a Next Up pill does */
-  const tiles = WX_BLOCKS.map((b, k) => { const B = wxBlock(td, b); return B ? `<button type="button" data-p="${td}|${k}" class="bk${wxGood(B.score)}${calPick === `${td}|${k}` ? " on" : ""}" style="--n:${wxStep(B.score)}"><span class="bl">${b.label}</span>${wxIco(wxIcon(B.code), 22)}<b class="num">${B.lo === B.hi ? `${B.lo}°` : `${B.lo} to ${B.hi}°`}</b><span class="s num">Rain ${B.p}%</span><span class="sc num">${wx10(B.score)}<small>Outdoor score</small></span></button>` :`<div class="bk"><span class="bl">${b.label}</span><span class="s">Already past</span></div>`; }).join("");
+  const tiles = WX_BLOCKS.map((b, k) => { const B = wxBlock(td, b); return B ? `<button type="button" data-p="${td}|${k}" class="bk${wxGood(B.score)}${calPick === `${td}|${k}` ? " on" : ""}" style="--n:${wxFill(B.score)}"><span class="bl">${b.label}</span>${wxIco(wxIcon(B.code), 22)}<b class="num">${B.lo === B.hi ? `${B.lo}°` : `${B.lo} to ${B.hi}°`}</b><span class="s num">Rain ${B.p}%</span><span class="sc num">${wx10(B.score)}<small>Outdoor score</small></span></button>` :`<div class="bk"><span class="bl">${b.label}</span><span class="s">Already past</span></div>`; }).join("");
   const days = Array.from({ length: 7 }, (_, i) => addDays(td, i)).filter(wxDay);
   /* calPick is "day|block": a tapped third of a pill picks that block; a tap on the rest of the pill picks the day's first block not yet past */
   let [pd, pk] = (calPick || "").split("|");
