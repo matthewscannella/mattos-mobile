@@ -68,8 +68,8 @@
   .tab.on .w { background: var(--blue); color: #fff; --cut: var(--blue); }
   .fab { position: absolute; right: 16px; bottom: calc(var(--tabpad) + 70px); width: 54px; height: 54px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); z-index: 3; }
   .fab:active { filter: brightness(.9); }
-  /* on Matt's Yoni tab the add button opens Huckleberry instead: its logo on white, ringed in its lime */
-  .fab.huck { background: #262c39; box-shadow: inset 0 0 0 2px #cfcb00, 0 6px 18px rgba(0, 0, 0, .5); }
+  /* Matt's phone has no add button, but for the Yoni diary on Sunday */
+  html:not(.cb) .fab:not(.ydfab) { display: none !important; }
   /* on Sunday nights it glows as the Yoni Diary instead */
   .fab.ydfab { background: #2a2418; font-size: 26px; box-shadow: inset 0 0 0 2px #f5a524, 0 0 0 6px rgba(245, 165, 36, .14), 0 6px 18px rgba(0, 0, 0, .5); animation: ydglow 2.4s ease-in-out infinite; }
   @keyframes ydglow { 50% { box-shadow: inset 0 0 0 2px #f5a524, 0 0 0 10px rgba(245, 165, 36, .08), 0 6px 18px rgba(0, 0, 0, .5); } }
@@ -985,11 +985,13 @@ const TAB = {
   Notes: `<path ${FS} d="M4 4h16v10.5L14.5 20H4z"/><path ${C} d="M20.5 14h-6.5v6.5"/>`,
   Yoni: `<circle ${F} cx="12" cy="13.5" r="8.3"/><circle ${F} cx="3.6" cy="13.8" r="1.9"/><circle ${F} cx="20.4" cy="13.8" r="1.9"/><path ${K(2.4)} d="M12 5.4c-.9-2.3 1.4-3.7 3.2-2.3"/><path fill="none" stroke="var(--cut)" stroke-width="2.6" d="M8.9 12.6h.01M15.1 12.6h.01"/><path ${C} d="M9.6 16.4c1.4 1.3 3.4 1.3 4.8 0"/>`
 };
+TAB.Meditation = `<path ${F} d="M12 3.5c2.6 2.4 3.8 5.4 3.8 8.6s-1.5 5.7-3.8 7.4c-2.3-1.7-3.8-4.2-3.8-7.4s1.2-6.2 3.8-8.6z"/><path ${F} d="M2 9.8c4.2.1 7.4 2.8 8.2 6.8l.4 3.2C6 19.5 2.2 16.4 2 9.8zM22 9.8c-4.2.1-7.4 2.8-8.2 6.8l-.4 3.2c4.6-.3 8.4-3.4 8.6-10z"/>`;
+TAB.Dinner = `<circle ${F} cx="15" cy="12" r="7.5"/><circle fill="none" stroke="var(--cut)" stroke-width="2" cx="15" cy="12" r="4"/><path ${K(2.2)} d="M2.6 3v4.6a1.9 1.9 0 0 0 3.8 0V3M4.5 3v18"/>`;
 TAB.Strength = `<path ${K(3.2)} d="M6 7v10M18 7v10"/><path ${K(2.6)} d="M2.5 10v4M21.5 10v4M6 12h12"/>`;
 TAB.Shopping = `<path ${K(2.6)} d="M2 3.5h3l.8 3"/><path ${FS} d="M5.8 6.5h15.4l-2 8.5H7.6z"/><circle ${F} cx="9" cy="19.6" r="1.9"/><circle ${F} cx="17.6" cy="19.6" r="1.9"/>`;
 /* the tab bar: Notes is the third word of Tasks, so its icon is used only on Home. CucuBarri's Shopping and Strength tabs are Tasks held on those views */
 const CB = document.documentElement.classList.contains("cb");
-const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Home", "Calendar", "Habits", "Tasks", "Yoni"];
+const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Habits", "Meditation", "Home", "Calendar", "Dinner", "Yoni"];
 const UI = { down: `<path d="m6 9 6 6 6-6"/>`, plus:`<path d="M12 5v14M5 12h14"/>`, minus: `<path d="M5 12h14"/>`, left: `<path d="m15 5-7 7 7 7"/>`, right: `<path d="m9 5 7 7-7 7"/>`, filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, check: `<path d="m5 12.5 4.5 4.5L19 7"/>`, sliders: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`, scale: `<rect ${F} x="3" y="3" width="18" height="18" rx="4"/><path fill="none" stroke="var(--cut)" stroke-width="2" d="M8 9a5 5 0 0 1 8 0M12 9l1.5-2"/>`, trash: `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>`,bottle: `<path ${F} d="M9.5 2h5v3.2l2 2.6V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V7.8l2-2.6z"/>` };
 /* the five habit categories */
 const CI = {
@@ -1521,14 +1523,14 @@ async function recurSync() {
 function tkSave(path, change, message) {
   try { change(path === TASK_FILE ? tk.lines : path === CB_FILE ? tk.clines : path === SHOP_FILE ? sh.lines : path === GY_FILE ? gy.lines : yo.lines); } catch (e) { /* the save below reports it */ }
   tkParse();
-  if (tab === "Home") drawHome(); else if (tab === "Day") drawDay(); else if (tab === "Yoni") drawYoni(); else if (tab === "Tasks") drawTasks(); /* a task added from the add button on another tab */
+  if (tab === "Home") drawHome(); else if (tab === "Day") drawDay(); else if (tab === "Yoni" || tab === "Dinner") drawYoni(); else if (tab === "Tasks") drawTasks(); /* a task added from the add button on another tab */
   tkBusy++;
   commitFile(path, text => text.split("\n"), lines => lines.join("\n"), change, message).then(item => {
     if (!item) tkFail = true;
     if (--tkBusy || !tkFail) return;
     tkFail = false;
     if (tab === "Tasks") loadTasks(true).catch(() => {});
-    else if (tab === "Yoni") loadYoni(true).catch(() => {});
+    else if (tab === "Yoni" || tab === "Dinner") loadYoni(true).catch(() => {});
     else if (tab === "Home") loadHome().catch(() => {});
     else if (tab === "Day") loadDay().catch(() => {});
   });
@@ -2419,8 +2421,7 @@ function medPaint() {
   pb.setAttribute("aria-label", s.run ? "Pause" : "Play"); pb.innerHTML = svg(s.run ? MED_PAUSE : MED_PLAY, 30);
 }
 function drawMeditation() {
-  $("main").innerHTML = segBar(["Habits", "Meditation"], hb.view, "hb", "view")
-    + `<div class="med"><div class="huge num" id="medtm"></div><div class="cue" id="medpz"></div><div class="dots" id="meddt"><span></span><span></span><span></span></div>
+  $("main").innerHTML = `<div class="med"><div class="huge num" id="medtm"></div><div class="cue" id="medpz"></div><div class="dots" id="meddt"><span></span><span></span><span></span></div>
       <button type="button" class="play" id="medpb" data-hb="med" aria-label="Play"></button><div class="seg ln" id="medln">${MED_LENS.map(v => `<button type="button" class="${med.len === v ? "on" : ""}" data-hb="medlen" data-a="${v}">${v / 60} min</button>`).join("")}</div><span class="s">${med.kindle ? "4-7-8 breathing, then Kindle" : "4-7-8 breathing"}</span><button type="button" class="btn rs" id="medrs" data-hb="medreset">Reset</button>
       <div class="vol"><label>Music <input type="range" id="medsv" min="0" max="2" step=".05" value="${medVol().song}"></label><label>Chimes <input type="range" id="meddv" min="0" max="2" step=".05" value="${medVol().ding}"></label></div></div>`;
   /* volumes are kept on the phone and take effect at once, also mid-session */
@@ -2489,7 +2490,7 @@ function drawHabits() {
     : (mine ? `<button type="button" class="sv ghost half" data-hb="draft">${busy("Draft") || "Save"}</button>` : d.st === "draft" ? tick("Draft") : "")
       + `<button type="button" class="sv${mine || d.st === "draft" ? "" : " off"}" data-hb="save">${busy("Saved") || (mine ? "Submit" : `Submit ${name}`)}</button>`;
   const pg = $("hpg"), keep = pg ? pg.scrollLeft : 0, sh = document.querySelector(".hbsh"), top = sh ? sh.scrollTop : 0;
-  $("main").innerHTML = segBar(["Habits", "Meditation"], hb.view, "hb", "view") + `<div class="hb hbf">${head}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hcard hday"><div class="hdrs">${lines}</div><div class="hdft">${weigh}${send}</div></div></div>`;
+  $("main").innerHTML = `<div class="hb hbf">${head}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hcard hday"><div class="hdrs">${lines}</div><div class="hdft">${weigh}${send}</div></div></div>`;
   $("hpg").scrollLeft = keep;
   /* the Food sheet: one chip per meal, a tap moves it to its next state, as the Food line's + does for the next meal */
   const tone = v => v == null ? "" : v === 2 ? "veg" : v === -2 ? "red" : v > 0 ? "good" : v < 0 ? "bad" : "mid";
@@ -2505,7 +2506,7 @@ function drawHabits() {
 }
 async function loadHabits() {
   const [f, h] = await Promise.all([readFile(HABIT_FILE), readFile(HISTORY_FILE)]), now = today();
-  if (tab !== "Habits") return;
+  if (tab !== "Habits" && tab !== "Meditation") return;
   hb.cur = hwRead(f.text.split("\n")); { const r = hbRead(h.text.split("\n")); hb.hist = r.rows; hb.goals = r.goals; }
   try { hb.drafts = JSON.parse(store.get("habit-drafts")) || hb.drafts; } catch (e) { /* nothing kept: the drafts in hand stay */ }
   /* a draft for a week that can no longer be logged is dropped */
@@ -2533,7 +2534,7 @@ function hbSave(kind, close) {
     if (item && close) { hbClose(); return; }
     if (item && kind === "Saved" && item.wt && hbNewLow(date, item.wt)) win({ em: "🎉", head: `New low: ${item.wt} lb`, sub: "Lightest weigh-in so far", party: true });
     else if (item && kind === "Saved" && !CB) kindleToast();
-    if (tab !== "Habits") return;
+    if (tab !== "Habits" && tab !== "Meditation") return;
     if (!item) $("scr").scrollTop = 0; /* the reason is in the status line at the top; the draft is still here */
     drawHabits();
   });
@@ -2573,7 +2574,7 @@ async function hbClose() {
     if (ok) ok = await commitFile(HABIT_FILE, split, join, lines => { const c = hwRead(lines); if (!c || c.week === week) lines.splice(0, lines.length, ...split(hwText(next))); return true; }, `Phone: habits week of ${monDay(next)} started`);
   } catch (e) { status(e instanceof TypeError ? "No connection. The week was not closed." : e.message, "err"); }
   hb.busy = false;
-  if (tab !== "Habits") return;
+  if (tab !== "Habits" && tab !== "Meditation") return;
   if (ok) hb.on = ""; /* open on the new week */
   $("scr").scrollTop = 0;
   loadHabits().catch(() => drawHabits());
@@ -2695,7 +2696,8 @@ const yoAll = d => yoCount([...YO_PARTS.flatMap(p => [...d.parts[p].steps, ...d.
 function yoniBody() {
   const d = yo.data, now = yoNow();
   if (yo.on !== yoDay()) { yo.on = yoDay(); yo.open = { [now]: true }; yo.rooms = {}; }
-  const seg = segBar(["Routines", "Packing", "Dinner"], yo.view, "tk", "yoview");
+  /* Matt's phone has Dinner as its own tab, so its Yoni switch is Routines and Packing */
+  const seg = tab === "Dinner" ? "" : segBar(CB ? ["Routines", "Packing", "Dinner"] : ["Routines", "Packing"], yo.view, "tk", "yoview");
   if (yo.view === "Dinner") return dmBody(seg);
   if (!d.all.length) return `${seg}<div class="empty">Nothing is set up for Yoni yet. Routines are added on the laptop.</div>`;
   const pack = d.packs, pc = yoCount(pack);
@@ -2713,17 +2715,16 @@ function yoniBody() {
   }
   return `${seg}<div class="hgl" style="margin-top:4px">Routines</div>
     ${yoToday(d).map(p => { const P = d.parts[p], c = yoCount([...P.steps, ...P.tasks]), full = !!c[1] && c[0] === c[1];
-      /* a part whose steps and tasks are all done folds away until tapped open; one no longer done drops that tap, so it folds again when finished */
-      if (!full) delete yo.rooms[p];
-      const o = full ? !!yo.rooms[p] : !!yo.open[p]; return `<div class="ac${o ? " open" : ""}">${offline ? "" : `<button type="button" class="yall" data-tk="yopart" data-hap data-a="${p}" aria-label="${full ? `Uncheck all of ${p}` : `Mark all of ${p} done`}" aria-pressed="${full}">${box(full, true)}</button>`}<button type="button" class="ach" data-tk="fold" data-a="${p}"${full ? ' data-done="1"' : ""} aria-expanded="${o}">${svg(UI.right, 16, 2.6)}<span class="nmr">${p}${p === now ? '<span class="ynow">Now</span>' : ""}</span><span class="ct num">${c.join(" / ")}</span><span class="ybar"><i style="width:${c[1] ? c[0] / c[1] * 100 : 0}%"></i></span></button>
-      ${o ? `<div class="acb">${partRows(P)}</div>` : ""}</div>`; }).join("")}`;
+      /* every part stays open, its steps always shown */
+      return `<div class="ac open">${offline ? "" : `<button type="button" class="yall" data-tk="yopart" data-hap data-a="${p}" aria-label="${full ? `Uncheck all of ${p}` : `Mark all of ${p} done`}" aria-pressed="${full}">${box(full, true)}</button>`}<div class="ach"><span></span><span class="nmr">${p}${p === now ? '<span class="ynow">Now</span>' : ""}</span><span class="ct num">${c.join(" / ")}</span><span class="ybar"><i style="width:${c[1] ? c[0] / c[1] * 100 : 0}%"></i></span></div>
+      <div class="acb">${partRows(P)}</div></div>`; }).join("")}`;
 }
 /* Yoni, its own tab: Routines, Packing, and Dinner, switched at the top */
 function drawYoni() { $("main").innerHTML = yoniBody(); ydFab(); $("fab").hidden = offline; if (yo.view === "Dinner") dmPhotos(); }
 async function loadYoni(quiet) {
   /* the dinner menu is read beside it, and a phone that has not synced it yet still shows Yoni */
   const [y, dn] = await Promise.all([readFile(FATHER_FILE), readFile(DM_FILE).catch(() => null)]);
-  if (tab !== "Yoni" || (tkBusy && quiet !== true)) return; /* a change still being saved is not drawn over */
+  if ((tab !== "Yoni" && tab !== "Dinner") || (tkBusy && quiet !== true)) return; /* a change still being saved is not drawn over */
   yo.lines = y.text.split("\n"); if (dn) dm.lines = dn.text.split("\n"); tkParse();
   if (quiet !== true) status(y.at ? `Offline. Showing Yoni loaded ${y.at}; changes are off until you reconnect.` : "Synced " + stamp().split(", ").pop(), y.at ? "err" : "ok");
   drawYoni();
@@ -2894,7 +2895,7 @@ function drawHome() {
     : `<div class="big">${fullDay(td)}</div>`;
   /* the Calendar card: up to four of the day's events, then the next days that have any, small and grey, as many as fit */
   const days = [...new Set(ahead.map(e => e.d))].slice(0, 6).map(d => { const es = ahead.filter(e => e.d === d); return `<div class="cut"><em>${wkDay(d)}</em><span class="ell">${esc(es[0].title)}${es.length > 1 ? `, +${es.length - 1}` : es[0].start ? `, ${esc(es[0].start)}` : ""}</span></div>`; }).join("");
-  const calCard = `<div class="card mini" data-go="Next Up"><div class="mh">${svg(HC.cal, 13)}Calendar<span class="go">${svg(UI.right, 13, 2.2)}</span></div>${ev.slice(0, 4).map((e, k) => `<div class="me${calWho(e)}${k ? " cut" : ""}"><i></i><div class="grow"><b class="ell">${esc(e.title)}</b><span class="num">${esc(calWhen(e))}</span></div></div>`).join("") || `<div class="none">${late ? "Nothing tomorrow" : "Nothing today"}</div>`}${ev.length > 4 ? `<div class="none num">+${ev.length - 4} more</div>` : ""}${days ? `<div class="foot num">${days}</div>` : ""}</div>`;
+  const calCard = `<div class="card mini" data-go="Next Up" style="grid-row: 1 / 3"><div class="mh">${svg(HC.cal, 13)}Calendar<span class="go">${svg(UI.right, 13, 2.2)}</span></div>${ev.slice(0, 4).map((e, k) => `<div class="me${calWho(e)}${k ? " cut" : ""}"><i></i><div class="grow"><b class="ell">${esc(e.title)}</b><span class="num">${esc(calWhen(e))}</span></div></div>`).join("") || `<div class="none">${late ? "Nothing tomorrow" : "Nothing today"}</div>`}${ev.length > 4 ? `<div class="none num">+${ev.length - 4} more</div>` : ""}${days ? `<div class="foot num">${days}</div>` : ""}</div>`;
   const wo = woWeek(home.workout, d0), rest = !wo.now || /^rest$/i.test(wo.now.what);
   const now = yoNow(), parts = yoToday(yo.data), pc = parts.map(p => yoCount([...yo.data.parts[p].steps, ...yo.data.parts[p].tasks]));
   const full = x => x[1] > 0 && x[0] === x[1], allSet = pc.every(x => !x[1] || full(x)) && pc.some(x => x[1]);
@@ -2922,9 +2923,6 @@ function drawHome() {
     });
     wxCard = `<div class="card qwx" data-go="Today">${cur ? `<div class="wh">${wxIco(wxIcon(cur.code), 30)}<span class="v num">${cur.feel}°</span></div><div class="wt"><span class="ell">${wxLabel(cur.code)}</span>${wxTag()}</div>` : ""}<div class="s num">H ${d.hi}° L ${d.lo}°</div><div class="rule"></div>${rows.join("")}</div>`;
   }
-  /* Tasks: the workout, then the open tasks, as many as fit; from 7pm tomorrow's workout, and today's leftover tasks before tomorrow's */
-  const top3 = (late ? [day, di === 6 ? "Monday" : TK_TIMES[di + 1]] : [day]).flatMap(t => open.filter(r => r.time === t)).slice(0, 20);
-  const todayCard = `<div class="card mini" data-go="Tasks"><div class="mh">${svg(TAB.Tasks, 13)}Tasks${go}</div><div class="qtd qw"><span class="qi">${svg(HC.fitness, 15)}</span><span class="ell"><b>${rest ? "Rest day" : esc(wo.now.what)}</b>${!rest && wo.now.where ? ` <em>${esc(wo.now.where)}</em>` : ""}</span></div>${top3.map(r => `<div class="qtd cut"${PEEK ? ` data-tk="tick" data-a="${r.n}"` : ""}><span class="qi"><span class="ck"></span></span><span class="ell">${show(r.title)}</span></div>`).join("") || `<div class="none">No open tasks</div>`}</div>`;
   /* Yoni: a Day to Night timeline of the day's parts, then the next three steps from the part under way, and the squares sized to them, each ticked here.
      A ticked step leaves the list and the next open one moves up */
   const YO_TL = { Morning: "#f7d26a", Daycare: "#f59e6b", Afternoon: "#f59e6b", "Bed Time": "#6d7fe0", "Dream Feed": "#4fb3c9" };
@@ -2936,7 +2934,7 @@ function drawHome() {
   const H = hbNow(), saved = hbFiled(hbTarget()).st === "saved", pace = H.logged / 7, og = hbGrade(H.overall / 100);
   const HE = { water: "💧", habits: "🥕", food: "🥗", fitness: "💪🏻", mental: "🧠" };
   const hbSq = `<div class="card qbox${saved ? " set" : ""}" data-go="Habits"><div class="mh">${saved ? svg(UI.check, 13, 3.4, "ok") : svg(TAB.Habits, 13)}Habits<span class="ov num" style="color:${og}"><span class="gd" style="background:${og}"></span>${H.overall}%</span></div><div class="qwm">${["fitness", "mental", "food", "water", "habits"].map(k => H.cats.find(x => x.c.k === k)).map(x => `<div class="qwr${x.part >= 1 ? " ok" : x.part < pace ? " behind" : ""}"><span class="e${x.part >= 1 ? "" : " off"}">${HE[x.c.k]}</span><i class="qbar"><u style="width:${x.part * 100}%"></u><s style="left:${pace * 100}%"></s></i><b class="num">${x.tot}/${x.target}</b></div>`).join("")}</div></div>`;
-    $("main").innerHTML = `${top}<div class="qgrid">${wxCard}${calCard}${todayCard}</div><div class="qsq">${yoSq}${hbSq}</div>`;
+    $("main").innerHTML = `${top}<div class="qgrid">${wxCard}${calCard}</div><div class="qsq">${yoSq}${hbSq}</div>`;
   qfitTrim();
   qfRO.disconnect(); if ($("main").querySelector(".qgrid")) qfRO.observe($("main").querySelector(".qgrid"));
   if ($("wk")) $("wk").scrollLeft = side;
@@ -2991,12 +2989,7 @@ function homeGo(to) {
   else if (to === "Today" || to === "Next Up") { calView = to; to = "Calendar"; }
   go(to);
 }
-/* the add button on Home, Calendar, Habits, and Yoni adds a task */
-/* except on Matt's Yoni tab, where it runs the iOS Shortcut "Open Huckleberry", which opens that app */
-const HUCK = !CB;
-const HUCK_URL = "shortcuts://run-shortcut?name=" + encodeURIComponent("Open Huckleberry");
-const HUCK_LOGO = `<svg width="34" height="34" viewBox="80 100 290 245" aria-hidden="true"><path fill="#cfcb00" d="M90 117c48-1 88 3 106 17 13 10 22 26 26 41-49 2-98-13-132-58z"/><path fill="#cfcb00" d="M358 117c-48-1-88 3-106 17-13 10-22 26-26 41 49 2 98-13 132-58z"/><circle fill="#2dbcd6" cx="224" cy="260" r="78"/></svg>`;
-function openHuckleberry() { location.href = HUCK_URL; }
+/* the add button adds a task on CucuBarri; Matt's phone shows it only on the Yoni tab on Sunday, as the diary */
 /* ---------- Yoni Diary (yoniDiaryComponentsV1 1d, 2c, and 3c): all day Sunday Eastern, from midnight on, Matt's Yoni add button glows as the diary,
    and a tap opens this week's note, YD and the Sunday's date, to dictate into. While it is open, the 8 themes take the bar above the keyboard and light
    up once talked about. The Monday cloud routine files the note into 17👪-family/11📔-yoniDiary/yoniDiaryRegistry.md; reading is on the laptop ---------- */
@@ -3004,9 +2997,9 @@ const ydNight = () => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_
 const ydTitle = (day = yoDay()) => { const [, m, d] = day.split("-").map(Number); return `YD ${m}/${d}`; };
 const ydIsNote = () => !!openId && !!$("ntitle") && /^YD\s/i.test($("ntitle").value);
 function ydFab() {
-  const hb = HUCK && tab === "Yoni", dy = hb && ydNight();
-  $("fab").classList.toggle("huck", hb && !dy); $("fab").classList.toggle("ydfab", dy);
-  $("fab").innerHTML = dy ? "📔" : hb ? HUCK_LOGO : svg(UI.plus, 24, 2.6); $("fab").setAttribute("aria-label", dy ? "Tell Yoni about this week" : hb ? "Open Huckleberry" : "Add");
+  const dy = !CB && tab === "Yoni" && ydNight();
+  $("fab").classList.toggle("ydfab", dy);
+  $("fab").innerHTML = dy ? "📔" : svg(UI.plus, 24, 2.6); $("fab").setAttribute("aria-label", dy ? "Tell Yoni about this week" : "Add");
 }
 async function openDiary(day) {
   const t = ydTitle(day);
@@ -3029,7 +3022,7 @@ function ydLockSun() {
 let ydVisit = "";
 async function ydLock() {
   const el = $("ydlock");
-  if (!HUCK || PEEK || !cfg().token) { if (el) el.remove(); return; }
+  if (CB || PEEK || !cfg().token) { if (el) el.remove(); return; }
   const { sun, late } = ydLockSun();
   const snoozed = ydVisit === sun || (!late && store.get("yd-snooze") === sun);
   if (sun < YD_LOCK_FROM || store.get("yd-done") === sun || snoozed) { if (el) el.remove(); return; }
@@ -3214,7 +3207,7 @@ function drawDay() {
   dyStrip(d);
   box.classList.add("dyd");
   const bh = Math.max(96, Math.floor((box.clientHeight - (st.classList.contains("err") ? st.offsetHeight : 0) - 24) / 5)), room = bh - 8 - 12 - 18;
-  const its = dyItems(d, now), ts = dyTasks(d, now);
+  const its = dyItems(d, now), ts = [];
   $("main").innerHTML = `<div class="dy" style="--bh:${bh}px">${DY_BANDS.map((_, b) => dyBand(d, now, b, its, ts, room, ts.length)).join("")}<div class="dyend"><div class="dylb num">${dyLab(21)}</div></div></div>`;
   box.scrollTop = dy.open >= 0 && !keep ? dyTop(dy.open) : keep;
 }
@@ -3291,7 +3284,7 @@ setInterval(() => { if (tab !== "Day" || document.hidden || dy.el || !$("main").
 addEventListener("resize", () => { if (tab === "Day" && $("main").querySelector(".dy")) drawDay(); });
 
 /* ---------- tabs. A screen has load() to fetch and draw itself, and may have add() for the add button and leave() ---------- */
-const SCREENS = { Day: { load: loadDay, leave: closeSheet }, Home: { load: loadHome, add: homeAdd, leave: closeSheet }, Calendar: { load: loadCalendar, add: homeAdd, leave: closeSheet }, Habits: { load: loadHabits, add: homeAdd, leave: () => { leaveHabits(); closeSheet(); } }, Tasks: { load: loadTasks, add: openSheet, leave: leaveTasks }, Yoni: { load: loadYoni, add: HUCK ? () => ydNight() ? openDiary() : openHuckleberry() : homeAdd, leave: closeSheet }, Notes: { load: loadNotes, add: newNote, leave: leaveNotes } };
+const SCREENS = { Day: { load: loadDay, leave: closeSheet }, Home: { load: loadHome, add: homeAdd, leave: closeSheet }, Calendar: { load: loadCalendar, add: homeAdd, leave: closeSheet }, Habits: { load: () => { hb.view = "Habits"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Meditation: { load: () => { hb.view = "Meditation"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Tasks: { load: loadTasks, add: openSheet, leave: leaveTasks }, Yoni: { load: q => { if (!CB && yo.view === "Dinner") yo.view = "Routines"; return loadYoni(q); }, add: CB ? homeAdd : () => { if (ydNight()) openDiary(); }, leave: closeSheet }, Dinner: { load: q => { yo.view = "Dinner"; return loadYoni(q); }, leave: closeSheet }, Notes: { load: loadNotes, add: newNote, leave: leaveNotes } };
 const START = "Home";
 /* the tab to reload: on CucuBarri, Tasks held on its Shopping or Strength view is that tab */
 const here = () => CB && tab === "Tasks" && (tk.view === "Shopping" || tk.view === "Strength") ? tk.view : tab;
@@ -3378,7 +3371,7 @@ document.addEventListener("click", e => {
   /* Meditate first: 5 minutes of breathing, then the music plays on and Kindle opens */
   if (e.target.closest("#medfirst")) {
     $("toast").hidden = true; if (med.ctx) { med.ctx.close(); med.ctx = null; }
-    med.len = 300; med.kindle = true; med.read = false; hb.view = "Meditation"; $("scr").scrollTop = 0; drawHabits(); medToggle(); return;
+    med.len = 300; med.kindle = true; med.read = false; hb.view = "Meditation"; if (tab !== "Meditation") go("Meditation"); drawHabits(); medToggle(); return;
   }
   if (e.target.closest("#toast.kindle")) { $("toast").hidden = true; location.href = KINDLE_URL; return; }
   if (e.target.closest("#undo") && undoTask) {
@@ -3783,7 +3776,7 @@ document.addEventListener("submit", e => {
 /* save before the phone puts the page away; reload when it comes back */
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (dirty()) { clearTimeout(saveTimer); upsertOpenNote(); } }
-  else if (tab === "Habits" && !$("setup") && cfg().token) loadHabits().catch(() => {}); /* in place, so a half-filled form keeps its position */
+  else if ((tab === "Habits" || tab === "Meditation") && !$("setup") && cfg().token) loadHabits().catch(() => {}); /* in place, so a half-filled form keeps its position */
   else if (!openId && !$("setup") && !tk.sheet && cfg().token) go(here());
 });
 /* a haptic tap: navigator.vibrate where there is one (Android); strong is the win toast's longer pattern.
