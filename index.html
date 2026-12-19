@@ -182,6 +182,26 @@
   .tbar .night .sg { background: repeating-linear-gradient(135deg, #0e1117 0 4px, #191d27 4px 8px); color: #5d6474; }
   .tbar .wi { height: 20px; display: grid; place-items: center; color: #fff; }
   .tbar .t { font-size: 11.5px; line-height: 14px; color: var(--mut); }
+  .hhrs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin-bottom: 12px; }
+  .hhr { display: grid; justify-items: center; gap: 4px; font-size: 12px; line-height: 15px; color: var(--mut); white-space: nowrap; }
+  .hhr b { font-weight: 600; color: var(--tx); }
+  .hhr.now > span:first-child { color: var(--acc); font-weight: 600; }
+  .hsb { display: grid; place-items: center; width: 100%; height: 20px; border-radius: 5px; font-size: 12px; font-weight: 600; color: #fff; background: color-mix(in srgb, var(--done) var(--a, 0%), var(--raised)); }
+  .hsb.lo { color: var(--mut); }
+  .hcols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .hcol { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 0 8px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; line-height: 15px; color: var(--mut); }
+  .hcol > b { font-weight: 600; color: var(--tx); }
+  .hcol .hi { color: var(--tx); }
+  .hcol.on { background: var(--raised); --cut: var(--raised); }
+  .hcol.td > b { color: var(--acc); }
+  .hvp { width: 30px; display: grid; gap: 2px; }
+  .hvp i { height: 10px; background: color-mix(in srgb, var(--done) var(--a, 0%), #262b38); }
+  .hvp i.gone { opacity: .35; }
+  .hvp i:first-child { border-radius: 4px 4px 0 0; } .hvp i:last-child { border-radius: 0 0 4px 4px; }
+  .hdots { display: flex; gap: 3px; height: 6px; }
+  .hdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .hdet { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .hdet .h3 { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--mut); }
   /* Home's top, from mobileHomeTallWeatherV1.html option 3 and mobileHomeTodaySquaresV2.html: the weather down the left, Calendar and Tasks stacked on the right, then Yoni and Habits as two squares */
   .qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .qsq { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -991,7 +1011,7 @@ TAB.Strength = `<path ${K(3.2)} d="M6 7v10M18 7v10"/><path ${K(2.6)} d="M2.5 10v
 TAB.Shopping = `<path ${K(2.6)} d="M2 3.5h3l.8 3"/><path ${FS} d="M5.8 6.5h15.4l-2 8.5H7.6z"/><circle ${F} cx="9" cy="19.6" r="1.9"/><circle ${F} cx="17.6" cy="19.6" r="1.9"/>`;
 /* the tab bar: Notes is the third word of Tasks, so its icon is used only on Home. CucuBarri's Shopping and Strength tabs are Tasks held on those views */
 const CB = document.documentElement.classList.contains("cb");
-const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Habits", "Meditation", "Home", "Calendar", "Dinner", "Yoni"];
+const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Habits", "Meditation", "Home", "Dinner", "Yoni"];
 const UI = { down: `<path d="m6 9 6 6 6-6"/>`, plus:`<path d="M12 5v14M5 12h14"/>`, minus: `<path d="M5 12h14"/>`, left: `<path d="m15 5-7 7 7 7"/>`, right: `<path d="m9 5 7 7-7 7"/>`, filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, check: `<path d="m5 12.5 4.5 4.5L19 7"/>`, sliders: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`, scale: `<rect ${F} x="3" y="3" width="18" height="18" rx="4"/><path fill="none" stroke="var(--cut)" stroke-width="2" d="M8 9a5 5 0 0 1 8 0M12 9l1.5-2"/>`, trash: `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>`,bottle: `<path ${F} d="M9.5 2h5v3.2l2 2.6V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V7.8l2-2.6z"/>` };
 /* the five habit categories */
 const CI = {
@@ -2857,7 +2877,7 @@ function yoWin(was, it, to) {
 
 /* ---------- Home: the Calendar screen's date, today's card and hours, the Yoni card, then a rail section each for Habits, Tasks, Calendar and Notes.
    Nothing is changed here: a section's name folds it, anything else opens its tab, and the add button adds a task ---------- */
-const home = { shut: {}, workout: "" };
+const home = { shut: {}, workout: "", pick: undefined };
 /* the hero's chips, as on the desktop's Home (hmChip, homeWear in mattOs.html): the first event with "+N" for the rest, today's row of the sample week, and what to wear */
 const WORKOUT_FILE = "06💪-physical/workoutRegistry.md";
 const HC = {
@@ -2893,12 +2913,6 @@ function drawHome() {
   const evChip = hChip("cal", ev.length ? ev[0].title : late ? "No events tomorrow" : "No events today", ev.length ? `${late ? "Tomorrow, " : ""}${ev[0].start || "All day"}${ev.length > 1 ? `, +${ev.length - 1}` : ""}` : "", ev.length ? ev.map(e => e.title).join(", ") : late ? "Tomorrow's events" : "Today's events");
   const top = CB ? `<div class="big">${fullDay(td)}</div><div class="card">${wx.head}<div class="hch">${evChip}</div></div>`
     : `<div class="big">${fullDay(td)}</div>`;
-  /* the Calendar card: up to four of the day's events, then the next days that have any, small and grey, as many as fit */
-  const days = [...new Set(ahead.map(e => e.d))].slice(0, 6).map(d => { const es = ahead.filter(e => e.d === d); return `<div class="cut"><em>${wkDay(d)}</em><span class="ell">${esc(es[0].title)}${es.length > 1 ? `, +${es.length - 1}` : es[0].start ? `, ${esc(es[0].start)}` : ""}</span></div>`; }).join("");
-  const calCard = `<div class="card mini" data-go="Next Up" style="grid-row: 1 / 3"><div class="mh">${svg(HC.cal, 13)}Calendar<span class="go">${svg(UI.right, 13, 2.2)}</span></div>${ev.slice(0, 4).map((e, k) => `<div class="me${calWho(e)}${k ? " cut" : ""}"><i></i><div class="grow"><b class="ell">${esc(e.title)}</b><span class="num">${esc(calWhen(e))}</span></div></div>`).join("") || `<div class="none">${late ? "Nothing tomorrow" : "Nothing today"}</div>`}${ev.length > 4 ? `<div class="none num">+${ev.length - 4} more</div>` : ""}${days ? `<div class="foot num">${days}</div>` : ""}</div>`;
-  const wo = woWeek(home.workout, d0), rest = !wo.now || /^rest$/i.test(wo.now.what);
-  const now = yoNow(), parts = yoToday(yo.data), pc = parts.map(p => yoCount([...yo.data.parts[p].steps, ...yo.data.parts[p].tasks]));
-  const full = x => x[1] > 0 && x[0] === x[1], allSet = pc.every(x => !x[1] || full(x)) && pc.some(x => x[1]);
   /* every open task today, or in the first group that has any; from 7pm today's and tomorrow's, and on Sunday also Next Week's. Rows are the Tasks screen's, and open it */
   const open = tk.rows.filter(r => r.st !== "Done"), di = (new Date().getDay() + 6) % 7, day = TK_TIMES[di];
   const first = [day, ...TK_TIMES].find(t => open.some(r => r.time === t));
@@ -2909,35 +2923,23 @@ function drawHome() {
   const tkHome = `<div class="tl">${hg.map(grp => { const mine = open.filter(r => r.time === grp); return (hg.length > 1 ? `<div class="dl num">${dayName(grp)}, ${mine.length} open</div>` : "") + (mine.length ? mine.map(trow).join("") : `<div class="row">No open tasks</div>`); }).join("") || `<div class="row">No open tasks</div>`}</div>`;
   const next = ahead.slice(0, 3).map(e => `<div class="up${calWho(e)}"><span class="dt"><b>${wkDay(e.d)}</b><span class="num">${monDay(e.d)}</span></span><span class="t grow ell">${esc(e.title)}</span><span class="meta num">${esc(e.start) || relDay(e.d)}</span></div>`).join("") || `<div class="row">Nothing further in the synced range</div>`;
   if (CB) { cbHome(top, open.filter(r => r.time === first).map(trow).join(""), next); return; }
-  const go = `<span class="go">${svg(UI.right, 13, 2.2)}</span>`, ap = h => `${h % 12 || 12}${h < 12 ? "a" : "p"}`;
-  /* the weather card: feels-like now, then the next 48 hours' daylight, as many hours as fit, each run of night one striped notch naming the day it ends on */
-  let wxCard = "";
-  if (W) {
-    const d = wxDay(td), cur = wxLive ? { code: W.current.weather_code, feel: Math.round(W.current.apparent_temperature) } : wxFromNow(1)[0], hs = wxFromNow(48), rows = [];
-    hs.forEach((x, k) => {
-      if (x.day) { rows.push(`<div class="qhr num${k ? " cut" : " now"}${wxGood(x.score)}"><span class="h">${k ? ap(x.h) : "Now"}</span><span>${x.feel}°</span>${wxIco(wxHourIcon(x), 16)}<i><u style="width:${Math.round(x.score)}%"></u></i><span>${wx10(x.score)}</span></div>`); return; }
-      if (k && !hs[k - 1].day) return;
-      const e = hs.findIndex((y, j) => j > k && y.day);
-      const nd = addDays(td, hs.slice(1, e + 1).filter((y, j) => y.h < hs[j].h).length), t = e > 0 && wxDay(nd);
-      if (e > 0) rows.push(`<div class="qnt num cut">${wxIco("moon", 11)}${t ? `<span class="tm">${nd === td ? "Today" : wkDay(nd)}${wxIco(wxIcon(t.code), 12)}<span>H ${t.hi}°</span><span>L ${t.lo}°</span></span>` : `Night, ${ap(x.h)} to ${ap(hs[e].h)}`}</div>`);
-    });
-    wxCard = `<div class="card qwx" data-go="Today">${cur ? `<div class="wh">${wxIco(wxIcon(cur.code), 30)}<span class="v num">${cur.feel}°</span></div><div class="wt"><span class="ell">${wxLabel(cur.code)}</span>${wxTag()}</div>` : ""}<div class="s num">H ${d.hi}° L ${d.lo}°</div><div class="rule"></div>${rows.join("")}</div>`;
-  }
-  /* Yoni: a Day to Night timeline of the day's parts, then the next three steps from the part under way, and the squares sized to them, each ticked here.
-     A ticked step leaves the list and the next open one moves up */
-  const YO_TL = { Morning: "#f7d26a", Daycare: "#f59e6b", Afternoon: "#f59e6b", "Bed Time": "#6d7fe0", "Dream Feed": "#4fb3c9" };
-  const ups = YO_PARTS.slice(YO_PARTS.indexOf(now)).flatMap(p => yo.data.parts[p].steps).filter(x => !x.on).slice(0, 3);
-  const tl = `<div class="qtl"><div class="tl">${pc.map((x, k) => `<i style="--c:${YO_TL[parts[k]]}"><u style="width:${x[1] ? x[0] / x[1] * 100 : 0}%"></u></i>`).join("")}</div><div class="tlb num">${pc.map(x => `<span>${x[0]}/${x[1]}</span>`).join("")}</div></div>`;
-  const up = it => `<div class="row cut${it.on ? " on" : ""}" data-tk="yo" data-hap data-a="${it.i}" aria-pressed="${it.on}"><span class="ck${it.on ? " on" : ""}"></span><span class="t ell">${esc(it.text.replace(/^\*\*(.+)\*\*$/, "$1"))}</span>${it.when ? `<span class="w num">${esc(it.when.replace(/\s*[AP]M$/i, ""))}</span>` : ""}</div>`;
-  const yoSq = `<div class="card qbox${allSet ? " set" : ""}" data-go="Yoni"><div class="mh">${allSet ? svg(UI.check, 13, 3.4, "ok") : svg(TAB.Yoni, 13)}Yoni</div>${tl}<div class="qnx"><div class="lab">Next up</div><div class="lst">${ups.map(up).join("") || `<div class="none">All steps done</div>`}</div></div></div>`;
-  /* Habits: the week's overall score in the heading, graded in the scorecard colours, then Fitness, Mental, Food, Water, and Habits against the week's pace */
-  const H = hbNow(), saved = hbFiled(hbTarget()).st === "saved", pace = H.logged / 7, og = hbGrade(H.overall / 100);
-  const HE = { water: "💧", habits: "🥕", food: "🥗", fitness: "💪🏻", mental: "🧠" };
-  const hbSq = `<div class="card qbox${saved ? " set" : ""}" data-go="Habits"><div class="mh">${saved ? svg(UI.check, 13, 3.4, "ok") : svg(TAB.Habits, 13)}Habits<span class="ov num" style="color:${og}"><span class="gd" style="background:${og}"></span>${H.overall}%</span></div><div class="qwm">${["fitness", "mental", "food", "water", "habits"].map(k => H.cats.find(x => x.c.k === k)).map(x => `<div class="qwr${x.part >= 1 ? " ok" : x.part < pace ? " behind" : ""}"><span class="e${x.part >= 1 ? "" : " off"}">${HE[x.c.k]}</span><i class="qbar"><u style="width:${x.part * 100}%"></u><s style="left:${pace * 100}%"></s></i><b class="num">${x.tot}/${x.target}</b></div>`).join("")}</div></div>`;
-    $("main").innerHTML = `${top}<div class="qgrid">${wxCard}${calCard}</div><div class="qsq">${yoSq}${hbSq}</div>`;
-  qfitTrim();
-  qfRO.disconnect(); if ($("main").querySelector(".qgrid")) qfRO.observe($("main").querySelector(".qgrid"));
-  if ($("wk")) $("wk").scrollLeft = side;
+  /* Matt's Home, from mobileHomeCalendarV1.html option c: the next 8 hours and today's events, then the week as seven day columns.
+     A tapped day opens its daytime hours and its events beneath, and a second tap shuts it; tomorrow is open at first */
+  const ap = h => `${h % 12 || 12}${h < 12 ? "a" : "p"}`, days = Array.from({ length: 7 }, (_, i) => addDays(td, i)), evs = d => cal.events.filter(e => e.d === d);
+  if (home.pick !== null && !days.includes(home.pick)) home.pick = days[1];
+  const box = sc => `<span class="hsb num${wx10(sc) < 4 ? " lo" : ""}" style="--a:${Math.round(wxFill(sc) * 95)}%">${wx10(sc)}</span>`;
+  const hours = (hs, now) => `<div class="hhrs" style="--n:${hs.length}">${hs.map((x, k) => `<div class="hhr num${now && !k ? " now" : ""}"><span>${now && !k ? "Now" : ap(x.h)}</span>${wxIco(wxHourIcon(x), 15)}${box(x.score)}<b>${x.feel}°</b></div>`).join("")}</div>`;
+  const evRow = e => `<div class="ev${calWho(e)}"><i></i><div class="grow"><b class="ell">${esc(e.title)}</b><span class="num">${esc(calWhen(e))}</span></div></div>`;
+  const DOT = { barri: "#e87fa8", both: "#a98bf0" };
+  const col = d => {
+    const w = W && wxDay(d), hs = w ? wxHours(d, 8, 20).filter(h => !h.past) : [], code = hs.length ? wxCommon(hs) : w && w.code;
+    const vp = WX_BLOCKS.map(b => { const B = wxBlock(d, b); return B ? `<i style="--a:${Math.round(wxFill(B.score) * 95)}%"></i>` : '<i class="gone"></i>'; }).join("");
+    return `<button type="button" class="hcol num${d === td ? " td" : ""}${d === home.pick ? " on" : ""}" data-hd="${d}" aria-label="${fullDay(d)}" aria-expanded="${d === home.pick}"><b>${wkDay(d)}</b><span>${+d.slice(8)}</span>${w ? `${wxIco(wxIcon(code), 20)}<span class="hi">${w.hi}°</span><span class="hvp">${vp}</span>` : ""}<span class="hdots">${evs(d).map(e => `<i style="--c:${DOT[e.who.toLowerCase()] || "var(--blue)"}"></i>`).join("")}</span></button>`;
+  };
+  const p = home.pick, ph = p && W && wxDay(p) ? wxHours(p, 8, 20).filter(h => !h.past) : [], now8 = W ? wxFromNow(8) : [];
+  const detail = p ? `<div class="hdet"><div class="h3">${p === td ? "Today" : fullDay(p)}</div>${ph.length ? hours(ph) : ""}${evs(p).map(evRow).join("") || `<div class="s">No events</div>`}</div>` : "";
+  $("main").innerHTML = `${top}<div class="card">${now8.length ? hours(now8, true) : `<div class="s" style="margin-bottom:12px">Weather is unavailable.</div>`}${evs(td).map(evRow).join("") || `<div class="s">Nothing today</div>`}</div>
+    <div class="h2">This week</div><div class="card"><div class="hcols">${days.map(col).join("")}</div>${detail}</div>`;
   $("fab").hidden = offline;
 }
 /* CucuBarri's Home: Next Up, then the tasks of today or the next day on the list. The Tasks tile opens its tab */
@@ -2982,11 +2984,10 @@ async function loadHome() {
   status(c.at ? `Offline. Showing what was loaded ${c.at}; changes are off until you reconnect.` : "Synced " + stamp().split(", ").pop(), c.at ? "err" : "ok");
   drawHome();
 }
-/* a row on Home opens its tab: Today and Next Up are the two views of Calendar */
+/* a row on Home opens its tab */
 function homeGo(to) {
   if (PEEK) { parent.peekGo(to); return; }
   if (to === "Tasks" && !CB) tk.view = to;
-  else if (to === "Today" || to === "Next Up") { calView = to; to = "Calendar"; }
   go(to);
 }
 /* the add button adds a task on CucuBarri; Matt's phone shows it only on the Yoni tab on Sunday, as the diary */
@@ -3284,7 +3285,7 @@ setInterval(() => { if (tab !== "Day" || document.hidden || dy.el || !$("main").
 addEventListener("resize", () => { if (tab === "Day" && $("main").querySelector(".dy")) drawDay(); });
 
 /* ---------- tabs. A screen has load() to fetch and draw itself, and may have add() for the add button and leave() ---------- */
-const SCREENS = { Day: { load: loadDay, leave: closeSheet }, Home: { load: loadHome, add: homeAdd, leave: closeSheet }, Calendar: { load: loadCalendar, add: homeAdd, leave: closeSheet }, Habits: { load: () => { hb.view = "Habits"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Meditation: { load: () => { hb.view = "Meditation"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Tasks: { load: loadTasks, add: openSheet, leave: leaveTasks }, Yoni: { load: q => { if (!CB && yo.view === "Dinner") yo.view = "Routines"; return loadYoni(q); }, add: CB ? homeAdd : () => { if (ydNight()) openDiary(); }, leave: closeSheet }, Dinner: { load: q => { yo.view = "Dinner"; return loadYoni(q); }, leave: closeSheet }, Notes: { load: loadNotes, add: newNote, leave: leaveNotes } };
+const SCREENS = { Day: { load: loadDay, leave: closeSheet }, Home: { load: loadHome, add: homeAdd, leave: closeSheet }, Habits: { load: () => { hb.view = "Habits"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Meditation: { load: () => { hb.view = "Meditation"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Tasks: { load: loadTasks, add: openSheet, leave: leaveTasks }, Yoni: { load: q => { if (!CB && yo.view === "Dinner") yo.view = "Routines"; return loadYoni(q); }, add: CB ? homeAdd : () => { if (ydNight()) openDiary(); }, leave: closeSheet }, Dinner: { load: q => { yo.view = "Dinner"; return loadYoni(q); }, leave: closeSheet }, Notes: { load: loadNotes, add: newNote, leave: leaveNotes } };
 const START = "Home";
 /* the tab to reload: on CucuBarri, Tasks held on its Shopping or Strength view is that tab */
 const here = () => CB && tab === "Tasks" && (tk.view === "Shopping" || tk.view === "Strength") ? tk.view : tab;
@@ -3299,7 +3300,7 @@ async function go(name) {
   const lit = CB ? here() : tab === "Notes" ? "Tasks" : tab;
   history.replaceState(null, "", location.search + "#" + (CB ? lit : tab).toLowerCase());
   $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${svg(TAB[n], 24)}</span></button>`).join("");
-  dyChrome(); $("fab").hidden = true; $("scr").scrollTop = 0; $("scr").classList.toggle("cbh", CB && tab === "Home"); $("scr").classList.toggle("qfit", !CB && !PEEK && tab === "Home");
+  dyChrome(); $("fab").hidden = true; $("scr").scrollTop = 0; $("scr").classList.toggle("cbh", CB && tab === "Home"); $("scr").classList.toggle("qfit", false);
   ydFab(); ydLock();
   if (!cfg().token && !PEEK) return showSetup();
   status("Loading…");
@@ -3341,6 +3342,8 @@ document.addEventListener("click", e => {
   const to = e.target.closest("[data-go]"), yk = e.target.closest('[data-tk="yo"], [data-tk="tick"]');
   if (to && yk && to.contains(yk)) { tkAct(yk.dataset.tk, yk.dataset.a, yk); return; } /* a step ticked on the Yoni square (or, in the peek panel, a task on the Tasks card), not a tap through */
   if (to) { homeGo(to.dataset.go); return; }
+  const hd = e.target.closest("[data-hd]");
+  if (hd) { home.pick = home.pick === hd.dataset.hd ? null : hd.dataset.hd; drawHome(); return; }
   const db = e.target.closest("[data-dyo]");
   if (db) { dySetOpen(+db.dataset.dyo); return; }
   const k = e.target.closest("[data-tk]");
