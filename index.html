@@ -958,18 +958,18 @@
   @keyframes wDroop { to { transform: translateY(3px) rotate(-14deg); } }
   @keyframes wFall { 0% { opacity: 0; transform: translateY(-40px) rotate(0); } 8%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(105vh) rotate(540deg); } }
   /* Meditation, the third view of Habits: the time left in big digits, the breath phase with its count, and a dot per phase */
-  .med { display: flex; flex-direction: column; align-items: center; }
-  .med .huge { font-size: 76px; line-height: 80px; font-weight: 200; color: var(--hi); letter-spacing: -.03em; margin-top: 22px; }
-  .med .cue { margin-top: 12px; font-size: 26px; line-height: 32px; font-weight: 500; }
+  .med { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 8px; }
+  .med .huge { font-size: 108px; line-height: 112px; font-weight: 200; color: var(--hi); letter-spacing: -.03em; margin-top: 0; }
+  .med .cue { margin-top: 14px; font-size: 32px; line-height: 38px; font-weight: 500; }
   .med .cue b { font-weight: 300; margin-left: 8px; }
-  .med .dots { display: flex; gap: 8px; margin: 14px 0 26px; }
-  .med .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
+  .med .dots { display: flex; gap: 10px; margin: 18px 0 34px; }
+  .med .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
   .med .dots span.on { background: currentColor; }
-  .med .play { width: 76px; height: 76px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(59,110,245,.35); }
-  .med .ln { margin-top: 20px; width: 100%; max-width: 300px; } .med .ln button:disabled:not(.on) { opacity: .4; }
+  .med .play { width: 96px; height: 96px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(59,110,245,.35); }
+  .med .ln { margin-top: 30px; width: 100%; max-width: 300px; } .med .ln button:disabled:not(.on) { opacity: .4; }
   .med .s { margin-top: 10px; }
   .med .rs { margin-top: 10px; } .med .rs:disabled { opacity: .4; }
-  .med .vol { display: grid; gap: 12px; width: 100%; max-width: 300px; margin-top: 20px; }
+  .med .vol { display: grid; gap: 14px; width: 100%; max-width: 300px; margin-top: 30px; }
   .med .vol label { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px; font-size: 14px; color: var(--mut); }
   .med .vol input { width: 100%; accent-color: var(--blue); }
   .ph-in { color: var(--acc); } .ph-hold { color: #b79cf7; } .ph-out { color: var(--done); }
@@ -1006,7 +1006,7 @@ const TAB = {
   Yoni: `<circle ${F} cx="12" cy="13.5" r="8.3"/><circle ${F} cx="3.6" cy="13.8" r="1.9"/><circle ${F} cx="20.4" cy="13.8" r="1.9"/><path ${K(2.4)} d="M12 5.4c-.9-2.3 1.4-3.7 3.2-2.3"/><path fill="none" stroke="var(--cut)" stroke-width="2.6" d="M8.9 12.6h.01M15.1 12.6h.01"/><path ${C} d="M9.6 16.4c1.4 1.3 3.4 1.3 4.8 0"/>`
 };
 TAB.Meditation = `<path ${F} d="M12 3.5c2.6 2.4 3.8 5.4 3.8 8.6s-1.5 5.7-3.8 7.4c-2.3-1.7-3.8-4.2-3.8-7.4s1.2-6.2 3.8-8.6z"/><path ${F} d="M2 9.8c4.2.1 7.4 2.8 8.2 6.8l.4 3.2C6 19.5 2.2 16.4 2 9.8zM22 9.8c-4.2.1-7.4 2.8-8.2 6.8l-.4 3.2c4.6-.3 8.4-3.4 8.6-10z"/>`;
-TAB.Dinner = `<circle ${F} cx="15" cy="12" r="7.5"/><circle fill="none" stroke="var(--cut)" stroke-width="2" cx="15" cy="12" r="4"/><path ${K(2.2)} d="M2.6 3v4.6a1.9 1.9 0 0 0 3.8 0V3M4.5 3v18"/>`;
+TAB.Dinner = `<circle ${F} cx="12" cy="12" r="10"/><path fill="none" stroke="var(--cut)" stroke-width="1.6" d="M7.6 6v3.2a1.4 1.4 0 0 0 2.8 0V6M9 6v12"/><path ${CF} d="M14.2 6c1.6.6 2.4 2.6 2.4 6h-2.4z"/><path fill="none" stroke="var(--cut)" stroke-width="1.8" d="M15.2 11.5V18"/>`;
 TAB.Strength = `<path ${K(3.2)} d="M6 7v10M18 7v10"/><path ${K(2.6)} d="M2.5 10v4M21.5 10v4M6 12h12"/>`;
 TAB.Shopping = `<path ${K(2.6)} d="M2 3.5h3l.8 3"/><path ${FS} d="M5.8 6.5h15.4l-2 8.5H7.6z"/><circle ${F} cx="9" cy="19.6" r="1.9"/><circle ${F} cx="17.6" cy="19.6" r="1.9"/>`;
 /* the tab bar: Notes is the third word of Tasks, so its icon is used only on Home. CucuBarri's Shopping and Strength tabs are Tasks held on those views */
@@ -2448,7 +2448,7 @@ function drawMeditation() {
   [["medsv", "song", "songVol"], ["meddv", "ding", "dingVol"]].forEach(([id, k, node]) => $(id).addEventListener("input", e => {
     const v = medVol(); v[k] = +e.target.value; store.set("med-vol", JSON.stringify(v)); if (med[node]) med[node].gain.value = v[k];
   }));
-  $("savebar").hidden = true; $("scr").classList.remove("hbs", "hbf");
+  $("savebar").hidden = true; $("scr").classList.remove("hbs"); $("scr").classList.add("hbf"); /* the view fills the screen down to the tabs */
   medPaint();
 }
 /* the five habits in the order a day is filled in, one line each in one card, as mobileHabitsDailyV3 option 3 with the Fitness toggle from option 2 */
@@ -2734,8 +2734,9 @@ function yoniBody() {
       <p class="ynote">Checks clear at midnight Eastern, or with Clear.</p>`;
   }
   return `${seg}<div class="hgl" style="margin-top:4px">Routines</div>
-    ${yoToday(d).map(p => { const P = d.parts[p], c = yoCount([...P.steps, ...P.tasks]), full = !!c[1] && c[0] === c[1];
-      /* every part stays open, its steps always shown */
+    ${yoToday(d).map((p, _, ps) => { const P = d.parts[p], c = yoCount([...P.steps, ...P.tasks]), full = !!c[1] && c[0] === c[1];
+      /* every part stays open, its steps always shown; a lone part shows its steps alone, with no heading */
+      if (ps.length === 1) return `<div class="ac open"><div class="acb">${partRows(P)}</div></div>`;
       return `<div class="ac open">${offline ? "" : `<button type="button" class="yall" data-tk="yopart" data-hap data-a="${p}" aria-label="${full ? `Uncheck all of ${p}` : `Mark all of ${p} done`}" aria-pressed="${full}">${box(full, true)}</button>`}<div class="ach"><span></span><span class="nmr">${p}${p === now ? '<span class="ynow">Now</span>' : ""}</span><span class="ct num">${c.join(" / ")}</span><span class="ybar"><i style="width:${c[1] ? c[0] / c[1] * 100 : 0}%"></i></span></div>
       <div class="acb">${partRows(P)}</div></div>`; }).join("")}`;
 }
@@ -2925,8 +2926,8 @@ function drawHome() {
   if (CB) { cbHome(top, open.filter(r => r.time === first).map(trow).join(""), next); return; }
   /* Matt's Home, from mobileHomeCalendarV1.html option c: the next 8 hours and today's events, then the week as seven day columns.
      A tapped day opens its daytime hours and its events beneath, and a second tap shuts it; tomorrow is open at first */
-  const ap = h => `${h % 12 || 12}${h < 12 ? "a" : "p"}`, days = Array.from({ length: 7 }, (_, i) => addDays(td, i)), evs = d => cal.events.filter(e => e.d === d);
-  if (home.pick !== null && !days.includes(home.pick)) home.pick = days[1];
+  const ap = h => `${h % 12 || 12}${h < 12 ? "a" : "p"}`, days = Array.from({ length: 7 }, (_, i) => addDays(td, i + 1)), evs = d => cal.events.filter(e => e.d === d);
+  if (home.pick !== null && !days.includes(home.pick)) home.pick = days[0];
   const box = sc => `<span class="hsb num${wx10(sc) < 4 ? " lo" : ""}" style="--a:${Math.round(wxFill(sc) * 95)}%">${wx10(sc)}</span>`;
   const hours = (hs, now) => `<div class="hhrs" style="--n:${hs.length}">${hs.map((x, k) => `<div class="hhr num${now && !k ? " now" : ""}"><span>${now && !k ? "Now" : ap(x.h)}</span>${wxIco(wxHourIcon(x), 15)}${box(x.score)}<b>${x.feel}°</b></div>`).join("")}</div>`;
   const evRow = e => `<div class="ev${calWho(e)}"><i></i><div class="grow"><b class="ell">${esc(e.title)}</b><span class="num">${esc(calWhen(e))}</span></div></div>`;
@@ -3253,7 +3254,7 @@ function dyChrome(plain) {
   $("hdpct").hidden = $("hdrnd").hidden = $("hdwk").hidden = !on;
   $("hdday").hidden = !on && !home;
   $("hdday").setAttribute("aria-label", on ? "Show Home" : "Show the Day");
-  $("hdday").innerHTML = svg(on ? TAB.Home : WXI.sun, 22);
+  $("hdday").innerHTML = svg(on ? (CB ? TAB.Home : TAB.Calendar) : WXI.sun, 22);
   $("hdday").style.setProperty("--cut", "var(--side)");
   if (on) dyStrip(dyWhen().d); else $("hdname").textContent = CB ? "CucuBarri" : "MattOS";
 }
@@ -3286,7 +3287,7 @@ addEventListener("resize", () => { if (tab === "Day" && $("main").querySelector(
 
 /* ---------- tabs. A screen has load() to fetch and draw itself, and may have add() for the add button and leave() ---------- */
 const SCREENS = { Day: { load: loadDay, leave: closeSheet }, Home: { load: loadHome, add: homeAdd, leave: closeSheet }, Habits: { load: () => { hb.view = "Habits"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Meditation: { load: () => { hb.view = "Meditation"; return loadHabits(); }, leave: () => { leaveHabits(); closeSheet(); } }, Tasks: { load: loadTasks, add: openSheet, leave: leaveTasks }, Yoni: { load: q => { if (!CB && yo.view === "Dinner") yo.view = "Routines"; return loadYoni(q); }, add: CB ? homeAdd : () => { if (ydNight()) openDiary(); }, leave: closeSheet }, Dinner: { load: q => { yo.view = "Dinner"; return loadYoni(q); }, leave: closeSheet }, Notes: { load: loadNotes, add: newNote, leave: leaveNotes } };
-const START = "Home";
+const START = CB ? "Home" : "Habits";
 /* the tab to reload: on CucuBarri, Tasks held on its Shopping or Strength view is that tab */
 const here = () => CB && tab === "Tasks" && (tk.view === "Shopping" || tk.view === "Strength") ? tk.view : tab;
 let tab = null;
@@ -3299,7 +3300,7 @@ async function go(name) {
   tab = SCREENS[name] && (!CB || ["Home", "Yoni", "Tasks"].includes(name)) ? name : START;
   const lit = CB ? here() : tab === "Notes" ? "Tasks" : tab;
   history.replaceState(null, "", location.search + "#" + (CB ? lit : tab).toLowerCase());
-  $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${svg(TAB[n], 24)}</span></button>`).join("");
+  $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${svg(n === "Home" && !CB ? TAB.Calendar : TAB[n], 24)}</span></button>`).join("");
   dyChrome(); $("fab").hidden = true; $("scr").scrollTop = 0; $("scr").classList.toggle("cbh", CB && tab === "Home"); $("scr").classList.toggle("qfit", false);
   ydFab(); ydLock();
   if (!cfg().token && !PEEK) return showSetup();
