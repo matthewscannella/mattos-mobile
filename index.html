@@ -668,7 +668,14 @@
   .hcard.hday { flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
   .hdrs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .hdl { flex: 1 1 0; min-height: 40px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
-  .hdl:last-child { border-bottom: 0; }
+  .hdl:last-child, .hdl.nb { border-bottom: 0; }
+  /* Food's meals three across and Habits' two habits under their lines, as the Food sheet's chips */
+  .hdc { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .hdc:last-child { border-bottom: 0; padding-bottom: 0; }
+  .hdc .chip { height: 42px; }
+  .hdc.two { grid-template-columns: 1fr 1fr; }
+  .hdc.two .chip { height: 56px; font-size: 15px; line-height: 19px; border-radius: 12px; }
+  .hdc.two .chip i { font-size: 12.5px; line-height: 16px; }
   .hdl .nm { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #fff; }
   .hdl .nm .ic { color: var(--mut); }
   .hdl .fig { margin-left: auto; padding-right: 2px; font-size: 15px; font-weight: 600; color: #fff; }
@@ -2515,10 +2522,14 @@ function drawHabits() {
   const parts = HB_PARTS.map((p, n) => `<div class="hfr"><span class="lb">${p}</span><div class="hstp"><button type="button" data-hb="part" data-hap data-k="${n}" data-a="-1" aria-label="Fewer ${p} sets">${svg(UI.minus, 18, 2.6)}</button><b class="num">${(f.parts || [])[n] || 0} <i>sets</i></b><button type="button" data-hb="part" data-hap data-k="${n}" data-a="1" aria-label="More ${p} sets">${svg(UI.plus, 18, 2.6)}</button></div></div>`).join("");
   /* miles, once the day has cardio: tap the number to type it, or hold a button to run small, then fast, then faster */
   const miles = `<div class="hfr"><span class="lb">Miles</span><div class="hstp"><button type="button" class="hhold" data-hb="mile" data-hap data-a="-0.01" aria-label="Fewer miles">${svg(UI.minus, 18, 2.6)}</button><input class="hin num" data-hbin="miles" inputmode="decimal" value="${f.miles.toFixed(2)}" aria-label="Miles"><button type="button" class="hhold" data-hb="mile" data-hap data-a="0.01" aria-label="More miles">${svg(UI.plus, 18, 2.6)}</button></div></div>`;
-  /* the day: one line per habit with its figure, a small minus, and a large plus. Food and Habits count the meals and habits marked,
-     and + marks the next one Healthy or Yes. The sliders beside Fitness open its sheet, with Cardio and then the body parts, and those beside Food a sheet with each meal */
+  /* the day, as habitsDayCardV1 option 1: one line per habit with its figure, a small minus, and a large plus. Food and Habits count the meals and habits marked,
+     with a chip under the line for each, which a tap moves to its next state. The sliders beside Fitness open its sheet, with Cardio and then the body parts */
   const fig = { fitness: [f.sets, "sets"], mental: [f.med, "min"], food: [f.food.filter(v => v != null).length, `of ${HB_MEALS.length}`], water: [f.water, "of 4"], habits: [f.rules.filter(v => v != null).length, `of ${HB_RULES.length}`] };
-  const lines = HB_ORDER.map(c => `<div class="hdl${HB_DONE[c.k](f) ? " ok" : ""}"><span class="nm">${svg(CI[c.k], 18)}${c.name}</span>${c.k === "fitness" || c.k === "food" ? `<button type="button" class="hdtg${hb.fit === c.k ? " on" : ""}" data-hb="fit" data-a="${c.k}" aria-label="${c.k === "food" ? "Each meal" : "Cardio and body parts"}">${svg(UI.sliders, 17, 2.4)}</button>` : ""}<b class="fig num">${fig[c.k][0]} <i>${fig[c.k][1]}</i></b><button type="button" class="mn" data-hb="step" data-hap data-k="${c.k}" data-a="-1" aria-label="Less ${c.name}">${svg(UI.minus, 16, 2.6)}</button><button type="button" class="pl" data-hb="step" data-hap data-k="${c.k}" data-a="1" aria-label="More ${c.name}">${svg(UI.plus, 20, 2.8)}</button></div>`).join("");
+  const tone = v => v == null ? "" : v === 2 ? "veg" : v === -2 ? "red" : v > 0 ? "good" : v < 0 ? "bad" : "mid";
+  const chips = {
+    food: `<div class="hdc">${HB_MEALS.map((m, i) => `<button type="button" class="chip ${tone(f.food[i])}" data-hb="cycle" data-hap data-k="${i}">${m.name}<i>${f.food[i] == null ? "Tap" : HB_STATE[f.food[i]]}</i></button>`).join("")}</div>`,
+    habits: `<div class="hdc two">${HB_RULES.map((r, i) => `<button type="button" class="chip ${f.rules[i] == null ? "" : f.rules[i] ? "good" : "bad"}" data-hb="rule" data-hap data-k="${i}">${r.name}<i>${f.rules[i] == null ? "Tap" : f.rules[i] ? "Yes" : "No"}</i></button>`).join("")}</div>` };
+  const lines = HB_ORDER.map(c => `<div class="hdl${chips[c.k] ? " nb" : ""}${HB_DONE[c.k](f) ? " ok" : ""}"><span class="nm">${svg(CI[c.k], 18)}${c.name}</span>${c.k === "fitness" ? `<button type="button" class="hdtg${hb.fit ? " on" : ""}" data-hb="fit" data-a="fitness" aria-label="Cardio and body parts">${svg(UI.sliders, 17, 2.4)}</button>` : ""}<b class="fig num">${fig[c.k][0]} <i>${fig[c.k][1]}</i></b>${chips[c.k] ? "" : `<button type="button" class="mn" data-hb="step" data-hap data-k="${c.k}" data-a="-1" aria-label="Less ${c.name}">${svg(UI.minus, 16, 2.6)}</button><button type="button" class="pl" data-hb="step" data-hap data-k="${c.k}" data-a="1" aria-label="More ${c.name}">${svg(UI.plus, 20, 2.8)}</button>`}</div>${chips[c.k] || ""}`).join("");
   /* Sunday's weigh-in sits beside Save and Submit. On the open week's Sunday, Submit Week submits the day and closes the week */
   const sun = addDays(hb.week, 6), wkEnd = canLog && hb.cur && hb.cur.week === hb.week && d.date === sun && now >= sun;
   const weigh = canLog && d.date === sun ? `<label class="hdwt">${svg(UI.scale, 18)}<input class="num" data-hbin="wt" inputmode="decimal" placeholder="lb" value="${f.wt ?? ""}" aria-label="Weight in lb"></label>` : "";
@@ -2533,13 +2544,7 @@ function drawHabits() {
   const pg = $("hpg"), keep = pg ? pg.scrollLeft : 0, sh = document.querySelector(".hbsh"), top = sh ? sh.scrollTop : 0;
   $("main").innerHTML = `<div class="hb hbf">${head}<div class="hpg" id="hpg">${bars}${grid}</div><div class="hcard hday"><div class="hdrs">${lines}</div><div class="hdft">${weigh}${send}</div></div></div>`;
   $("hpg").scrollLeft = keep;
-  /* the Food sheet: one chip per meal, a tap moves it to its next state, as the Food line's + does for the next meal */
-  const tone = v => v == null ? "" : v === 2 ? "veg" : v === -2 ? "red" : v > 0 ? "good" : v < 0 ? "bad" : "mid";
-  const meals = `<div class="hzf">${HB_MEALS.map((m, i) => `<button type="button" class="chip ${tone(f.food[i])}" data-hb="cycle" data-hap data-k="${i}">${m.name}<i>${f.food[i] == null ? "Tap" : HB_STATE[f.food[i]]}</i></button>`).join("")}</div>`;
-  if (hb.fit === "food") {
-    $("sheet").innerHTML = `<div class="dim" data-hb="fit"></div><div class="bs hbsh"><div class="grab"></div><h3>${svg(CI.food, 18)}Food</h3>${meals}<button type="button" class="sv" data-hb="fit">Done</button></div>`;
-    $("sheet").hidden = false;
-  } else if (hb.fit) {
+  if (hb.fit) {
     $("sheet").innerHTML = `<div class="dim" data-hb="fit"></div><div class="bs hbsh"><div class="grab"></div><h3>${svg(CI.fitness, 18)}Fitness</h3><div>${step("Cardio", "cardio", "min", 1)}${f.cardio ? `<div class="hsub">${miles}</div>` : ""}${parts}</div><button type="button" class="sv" data-hb="fit">Done</button></div>`;
     $("sheet").hidden = false; document.querySelector(".hbsh").scrollTop = top;
   } else if (sh) closeSheet();
@@ -2654,6 +2659,7 @@ function hbAct(act, k, a) {
     else if (act === "cycle") { const o = HB_MEALS[k].x ? [null, 2, 1, 0, -1, -2] : [null, 1, 0, -1]; f.food[k] = o[(o.indexOf(f.food[k]) + 1) % o.length]; }
     else if (act === "mile") { if (Date.now() - hbHeld < 400) return; f.miles = hbRound(Math.max(0, f.miles + +a)); }
     else if (act === "set") f.rules[k] = f.rules[k] === +a ? null : +a;
+    else if (act === "rule") f.rules[k] = f.rules[k] == null ? 1 : f.rules[k] ? 0 : null; /* a habit's chip: Yes, then No, then blank */
     else if (act === "inc") { f[k] = Math.max(0, Math.min(k === "sets" ? 18 : k === "cardio" ? 24 : 90, f[k] + +a)); if (k === "cardio" && !f.cardio) f.miles = 0; if (k === "sets") { f.parts = hwForm(f).parts; for (let p = HB_PARTS.length - 1; p >= 0 && hwSum(f.parts) > f.sets; p--) f.parts[p] = Math.max(0, f.parts[p] - (hwSum(f.parts) - f.sets)); } }
     /* Sets stays the day's total: a body part going past it raises it, and taking one off lowers it */
     else if (act === "part") { f.parts = hwForm(f).parts; if (+a > 0) { if (hwSum(f.parts) < 18) { f.parts[k]++; f.sets = Math.max(f.sets, hwSum(f.parts)); } } else if (f.parts[k]) { f.parts[k]--; f.sets = Math.max(0, f.sets - 1); } }
