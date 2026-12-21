@@ -44,6 +44,7 @@
   input, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
   .ic { flex: none; display: block; }
+  .mk { flex: none; display: block; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
   .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .num { font-variant-numeric: tabular-nums; }
   .grow { flex: 1; min-width: 0; }
@@ -1011,6 +1012,26 @@ TAB.Strength = `<path ${K(3.2)} d="M6 7v10M18 7v10"/><path ${K(2.6)} d="M2.5 10v
 TAB.Shopping = `<path ${K(2.6)} d="M2 3.5h3l.8 3"/><path ${FS} d="M5.8 6.5h15.4l-2 8.5H7.6z"/><circle ${F} cx="9" cy="19.6" r="1.9"/><circle ${F} cx="17.6" cy="19.6" r="1.9"/>`;
 /* the tab bar: Notes is the third word of Tasks, so its icon is used only on Home. CucuBarri's Shopping and Strength tabs are Tasks held on those views */
 const CB = document.documentElement.classList.contains("cb");
+/* Meditation and Dinner wear their emoji (🧠 and 🍽️) in one color: the emoji is drawn on a canvas and its shape becomes a mask filled with currentColor */
+const EMO_TAB = { Meditation: "🧠", Dinner: "🍽️" }, emoMasks = {};
+function emoMask(n) {
+  if (emoMasks[n]) return emoMasks[n];
+  const S = 160, cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.font = `${S * .8}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(EMO_TAB[n], S / 2, S / 2 + S * .04);
+  const im = g.getImageData(0, 0, S, S), d = im.data;
+  let x0 = S, y0 = S, x1 = 0, y1 = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 20) { const p = i / 4, x = p % S, y = (p / S) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    d[i] = d[i + 1] = d[i + 2] = 0;
+  }
+  g.putImageData(im, 0, 0);
+  const w = Math.max(x1 - x0, y1 - y0) + 4, out = document.createElement("canvas"); out.width = out.height = w;
+  out.getContext("2d").drawImage(cv, (x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 2, w, w, 0, 0, w, w);
+  return emoMasks[n] = out.toDataURL();
+}
+const tabIc = (n, s) => EMO_TAB[n] ? `<span class="mk" style="width:${s}px;height:${s}px;--m:url(${emoMask(n)})"></span>` : svg(TAB[n], s);
 const TAB_BAR = CB ? ["Home", "Yoni", "Tasks", "Shopping", "Strength"] : ["Habits", "Meditation", "Home", "Dinner", "Yoni"];
 const UI = { down: `<path d="m6 9 6 6 6-6"/>`, plus:`<path d="M12 5v14M5 12h14"/>`, minus: `<path d="M5 12h14"/>`, left: `<path d="m15 5-7 7 7 7"/>`, right: `<path d="m9 5 7 7-7 7"/>`, filter: `<path d="M4 7h16M7 12h10M10 17h4"/>`, check: `<path d="m5 12.5 4.5 4.5L19 7"/>`, sliders: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`, scale: `<rect ${F} x="3" y="3" width="18" height="18" rx="4"/><path fill="none" stroke="var(--cut)" stroke-width="2" d="M8 9a5 5 0 0 1 8 0M12 9l1.5-2"/>`, trash: `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>`,bottle: `<path ${F} d="M9.5 2h5v3.2l2 2.6V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V7.8l2-2.6z"/>` };
 /* the five habit categories */
@@ -2216,7 +2237,7 @@ const HB_RULE = {
 const HB_MEALS = [["Breakfast", "Bm Bn Bo"], ["Lunch", "Bp Bq Br"], ["Snack", "Bs Bt Bu"], ["Dinner", "Bv Bw Bx"], ["Drink", "By Bz Ca"], ["Dessert", "Cb Cc Cd"]].map(m => ({ name: m[0], codes: m[1].split(" "), x: { Lunch: { 2: "Ea", "-2": "Eb" }, Dinner: { 2: "Ec", "-2": "Ed" } }[m[0]] }));
 const hbMin = n => Math.floor(n * 7.5);
 /* col is the habit's column in habitsRegistry.md, as HW_RULES in mattOs.html. Stretching was retired on 2026-11-29 */
-const HB_RULES = [["Pain bodies", "Aq Ar", "Pain"], ["Posture", "Ao Ap", "Posture"], ["Anxiety", "Am An", "Anxiety"]].map(r => ({ name: r[0], codes: r[1].split(" "), col: r[2] }));
+const HB_RULES = [["Posture", "Ao Ap", "Posture"], ["Anxiety", "Am An", "Anxiety"]].map(r => ({ name: r[0], codes: r[1].split(" "), col: r[2] }));
 /* the live week's targets are those of the latest archived week, then any goals in the history's Goals table set from a later Monday up to the week's own,
    except Habits, which is every habit every day */
 const hbLiveTargets = (latest, week, goals) => {
@@ -2910,7 +2931,7 @@ function drawHome() {
   const td = today(), late = new Date().getHours() >= 19, d0 = late ? addDays(td, 1) : td, ev = cal.events.filter(e => e.d === d0), ahead = cal.events.filter(e => e.d > d0), side = $("wk") ? $("wk").scrollLeft : 0;
   const wx = W ? calWeather() : { head: "", strip: "" }, show = s => esc(tName(s).replace(/<br\s*\/?>/gi, " "));
   /* a done section's icon turns into a green square with a check */
-  const sec = (kind, done, body, to = kind, right = "") => `<div class="sec${home.shut[kind] ? " shut" : ""}${done ? " done" : ""}"><button type="button" class="sh" data-fold="${kind}" aria-expanded="${!home.shut[kind]}"><span class="hsq">${done ? svg(UI.check, 14, 4) : svg(TAB[kind], 15)}</span>${kind}${right}${svg(UI.down, 17, 2.2, "chev")}</button><div class="rb" data-go="${to}">${body}</div></div>`;
+  const sec = (kind, done, body, to = kind, right = "") => `<div class="sec${home.shut[kind] ? " shut" : ""}${done ? " done" : ""}"><button type="button" class="sh" data-fold="${kind}" aria-expanded="${!home.shut[kind]}"><span class="hsq">${done ? svg(UI.check, 14, 4) : tabIc(kind, 15)}</span>${kind}${right}${svg(UI.down, 17, 2.2, "chev")}</button><div class="rb" data-go="${to}">${body}</div></div>`;
   const evChip = hChip("cal", ev.length ? ev[0].title : late ? "No events tomorrow" : "No events today", ev.length ? `${late ? "Tomorrow, " : ""}${ev[0].start || "All day"}${ev.length > 1 ? `, +${ev.length - 1}` : ""}` : "", ev.length ? ev.map(e => e.title).join(", ") : late ? "Tomorrow's events" : "Today's events");
   const top = CB ? `<div class="big">${fullDay(td)}</div><div class="card">${wx.head}<div class="hch">${evChip}</div></div>`
     : `<div class="big">${fullDay(td)}</div>`;
@@ -2945,7 +2966,7 @@ function drawHome() {
 }
 /* CucuBarri's Home: Next Up, then the tasks of today or the next day on the list. The Tasks tile opens its tab */
 function cbHome(top, rows, next) {
-  const hq = k => `<span class="hsq">${svg(TAB[k], 15)}</span>`;
+  const hq = k => `<span class="hsq">${tabIc(k, 15)}</span>`;
   const nt = `<div class="tile"><div class="th">${hq("Calendar")}Next Up</div><div>${next}</div></div>`;
   const tt = `<div class="tile fit" id="cbtk" data-go="Tasks"><div class="th">${hq("Tasks")}Tasks</div>${rows ? `<div class="tl" id="cbtl">${rows}</div><span class="more" id="cbmore">...</span>` : `<div class="row">No open tasks</div>`}</div>`;
   $("main").innerHTML = `${top}<div class="tiles">${nt}${tt}</div>`;
@@ -3300,7 +3321,7 @@ async function go(name) {
   tab = SCREENS[name] && (!CB || ["Home", "Yoni", "Tasks"].includes(name)) ? name : START;
   const lit = CB ? here() : tab === "Notes" ? "Tasks" : tab;
   history.replaceState(null, "", location.search + "#" + (CB ? lit : tab).toLowerCase());
-  $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${svg(n === "Home" && !CB ? TAB.Calendar : TAB[n], 24)}</span></button>`).join("");
+  $("tabs").innerHTML = TAB_BAR.map(n => n === "Home" && dyOn() ? "Day" : n).map(n => `<button class="tab${n === lit ? " on" : ""}" type="button" data-tab="${n}" aria-label="${n}"${n === lit ? ' aria-current="page"' : ""}><span class="w">${(n === "Home" && !CB ? svg(TAB.Calendar, 24) : tabIc(n, 24))}</span></button>`).join("");
   dyChrome(); $("fab").hidden = true; $("scr").scrollTop = 0; $("scr").classList.toggle("cbh", CB && tab === "Home"); $("scr").classList.toggle("qfit", false);
   ydFab(); ydLock();
   if (!cfg().token && !PEEK) return showSetup();
