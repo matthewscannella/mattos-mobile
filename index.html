@@ -667,15 +667,13 @@
   .scr.hbf ~ .fab { display: none; } /* the card runs to the foot of the screen, so Quick Add stays on the other tabs */
   .hcard.hday { flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
   .hdrs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .hdl { flex: 1 1 0; min-height: 40px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+  .hdl { flex: 1 1 0; min-height: 36px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
   .hdl:last-child, .hdl.nb { border-bottom: 0; }
   /* Food's meals three across and Habits' two habits under their lines, as the Food sheet's chips */
-  .hdc { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .hdc { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .hdc:last-child { border-bottom: 0; padding-bottom: 0; }
   .hdc .chip { height: 42px; }
-  .hdc.two { grid-template-columns: 1fr 1fr; }
-  .hdc.two .chip { height: 56px; font-size: 15px; line-height: 19px; border-radius: 12px; }
-  .hdc.two .chip i { font-size: 12.5px; line-height: 16px; }
+  .hdc.two { grid-template-columns: 1fr 1fr; } /* as tall as the meal chips, so the card fits the screen without a scroll */
   .hdl .nm { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #fff; }
   .hdl .nm .ic { color: var(--mut); }
   .hdl .fig { margin-left: auto; padding-right: 2px; font-size: 15px; font-weight: 600; color: #fff; }
